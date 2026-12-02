@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Activity, Database, FileText, Menu, Search, ShieldAlert, X } from from "lucide-react";
+import { Activity, Database, FileText, Menu, Search, ShieldAlert, X } from "lucide-react";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
