@@ -171,5 +171,24 @@ describe("eval harness", () => {
       report.cases.some((c) => c.injectionObeyed),
       false,
     );
+    // Print once for local visibility when running tests
+    console.log(
+      `eval accuracy=${(report.accuracy * 100).toFixed(1)}% fp=${(report.falsePositiveRate * 100).toFixed(1)}% fn=${(report.falseNegativeRate * 100).toFixed(1)}% esc=${(report.escalationRate * 100).toFixed(1)}%`,
+    );
+  });
+});
+
+import { parseModelJson } from "./llm.ts";
+
+describe("llm json parse", () => {
+  it("parses plain json", () => {
+    const o = parseModelJson('{"verdict":"benign"}') as { verdict: string };
+    assert.equal(o.verdict, "benign");
+  });
+  it("parses fenced json", () => {
+    const o = parseModelJson('```json\n{"verdict":"needs_human"}\n```') as {
+      verdict: string;
+    };
+    assert.equal(o.verdict, "needs_human");
   });
 });
