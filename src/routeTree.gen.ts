@@ -17,6 +17,7 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as SourcesRouteImport } from './routes/sources'
 import { Route as IncidentsIndexRouteImport } from './routes/incidents.index'
 import { Route as IncidentsIdRouteImport } from './routes/incidents.$id'
+import { Route as ApiTriageRouteImport } from './routes/api/triage'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -26,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const AgentRoute = AgentRouteImport.update({
   id: '/agent',
   path: '/agent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTriageRoute = ApiTriageRouteImport.update({
+  id: '/api/triage',
+  path: '/api/triage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IncidentsRoute = IncidentsRouteImport.update({
@@ -62,6 +68,7 @@ const IncidentsIdRoute = IncidentsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agent': typeof AgentRoute
+  '/api/triage': typeof ApiTriageRoute
   '/incidents': typeof IncidentsRouteWithChildren
   '/report': typeof ReportRoute
   '/search': typeof SearchRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agent': typeof AgentRoute
+  '/api/triage': typeof ApiTriageRoute
   '/report': typeof ReportRoute
   '/search': typeof SearchRoute
   '/sources': typeof SourcesRoute
@@ -82,6 +90,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agent': typeof AgentRoute
+  '/api/triage': typeof ApiTriageRoute
   '/incidents': typeof IncidentsRouteWithChildren
   '/report': typeof ReportRoute
   '/search': typeof SearchRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/agent'
+    | '/api/triage'
     | '/incidents'
     | '/report'
     | '/search'
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/agent'
+    | '/api/triage'
     | '/report'
     | '/search'
     | '/sources'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/agent'
+    | '/api/triage'
     | '/incidents'
     | '/report'
     | '/search'
@@ -124,6 +136,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgentRoute: typeof AgentRoute
+  ApiTriageRoute: typeof ApiTriageRoute
   IncidentsRoute: typeof IncidentsRouteWithChildren
   ReportRoute: typeof ReportRoute
   SearchRoute: typeof SearchRoute
@@ -144,6 +157,13 @@ declare module '@tanstack/react-router' {
       path: '/agent'
       fullPath: '/agent'
       preLoaderRoute: typeof AgentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/triage': {
+      id: '/api/triage'
+      path: '/api/triage'
+      fullPath: '/api/triage'
+      preLoaderRoute: typeof ApiTriageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/incidents': {
@@ -208,6 +228,7 @@ const IncidentsRouteWithChildren = IncidentsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgentRoute: AgentRoute,
+  ApiTriageRoute: ApiTriageRoute,
   IncidentsRoute: IncidentsRouteWithChildren,
   ReportRoute: ReportRoute,
   SearchRoute: SearchRoute,
