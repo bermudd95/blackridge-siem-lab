@@ -71,7 +71,6 @@ export function runTriageService(req: TriageRequest): TriageResponse {
   }
 
   if (mode === "llm") {
-    // Public builds must not call models from the browser. Fall back with a clear note.
     const fallback = runTriageService({ ...req, mode: "rule_baseline" });
     return {
       ...fallback,
@@ -117,4 +116,27 @@ export function listAudit(): AuditEntry[] {
 export function clearAgentState(): void {
   globalAuditLog.clear();
   gate.clear();
+}
+
+/** Client-side call to POST /api/triage (server holds the API key). */
+export async function fetchLiveTriage(req: TriageRequest): Promise<TriageResponse & { llmConfigured?: boolean; llmError?: string }> {
+  const res = await fetch("/api/triage", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      incidentId: req.incidentId,
+      caseId: req.caseId,
+      withInjection: req.withInjection,
+      preferLlm: true,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error((err as { message?: string }).message || `triage HTTP ${res.status}`);
+  }
+  const data = (await res.json()) as TriageResponse & {
+    llmConfigured?: boolean;
+    llmError?: string;
+  };
+  return data;
 }

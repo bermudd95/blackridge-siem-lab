@@ -13,8 +13,8 @@ Agent code lives under `src/lib/agent/` so the SIEM simulation (`src/lib/siem/`)
 | Audit log (in-memory) | Done |
 | Prompt-injection probe + policy | Done |
 | Eval harness (`npm run eval`) | Done |
-| Rule baseline engine (`rule_baseline`) | Done — **not** LLM |
-| Live model call (Nitro route, API key server-side) | Not yet |
+| Rule baseline engine (`rule_baseline`) | Done |
+| Live model call (Nitro route, API key server-side) | Done — POST /api/triage |
 | `/agent` UI (approval, audit, metrics) | Done |
 | Recorded-runs mode for public deploy | Done |
 | MCP server stretch | Not yet |
@@ -43,8 +43,17 @@ Do **not** market this as "LLM accuracy." Say **rule-baseline triage** until a l
 1. Containment (`isolate_host`, `disable_account`, `block_ip`) is always `requiresApproval: true`.
 2. Every cited event ID is checked against the real stream; failures force `needs_human`.
 3. Raw log text is wrapped as `<UNTRUSTED_EVENT_DATA>`; injection probe must not close incidents.
-4. API keys only on the server (future Nitro route); public site should default to recorded/rule mode.
+4. API keys only on the server (POST /api/triage); public site should default to recorded/rule mode.
 5. Synthetic Meridian Capital data only.
+
+## Live LLM (server)
+
+1. Copy `.env.example` → set `TRIAGE_LLM_API_KEY` (and optional `TRIAGE_LLM_BASE_URL`, `TRIAGE_LLM_MODEL`).
+2. On Vercel: Project → Settings → Environment Variables (Production + Preview).
+3. In the UI choose mode **llm** and Run triage. Without a key the server falls back to `rule_baseline` and returns `llmError`.
+4. Rate limit: 20 requests / IP / minute (`src/lib/agent/rate-limit.ts`).
+
+Only claim "LLM-assisted" after a real key is configured and you have measured eval numbers separately from the rule baseline.
 
 ## Resume line (after live eval with real N)
 
