@@ -1,4 +1,5 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { AppShell } from "@/components/layout/app-shell";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Blackridge SIEM Lab";
@@ -12,7 +13,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Interactive SIEM training lab with synthetic Windows, honeypot, and firewall telemetry; incident investigation, event search, and executive reporting.",
+          "Interactive SIEM training lab with synthetic Windows, honeypot, and firewall telemetry; incident investigation, event search, executive reporting, and human-in-the-loop triage agent.",
       },
       { name: "theme-color", content: "#090b0d" },
       { name: "robots", content: "index,follow" },
@@ -34,7 +35,9 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body>
-        <Outlet />
+        <AppShell>
+          <Outlet />
+        </AppShell>
         <Scripts />
       </body>
     </html>
