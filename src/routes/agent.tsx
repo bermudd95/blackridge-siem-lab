@@ -17,6 +17,7 @@ import { LABELED_CASES } from "@/lib/agent/cases";
 import { runEval, formatReport } from "@/lib/agent/eval";
 import {
   clearAgentState,
+  fetchLiveTriage,
   getApprovalGate,
   listAudit,
   runTriageService,
@@ -43,6 +44,7 @@ function AgentPage() {
   const [proposed, setProposed] = useState<ProposedAction[]>([]);
   const [auditTick, setAuditTick] = useState(0);
   const [evalText, setEvalText] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const audit = useMemo(() => listAudit().slice().reverse(), [auditTick, last]);
 
@@ -50,18 +52,52 @@ function AgentPage() {
     setProposed(getApprovalGate().list());
   }
 
-  function run() {
-    const res = runTriageService({
-      mode,
-      incidentId: incidentId || undefined,
-      withInjection,
-    });
-    setLast(res);
-    refreshProposed();
-    setAuditTick((n) => n + 1);
-    toast.message(`Triage complete (${res.mode})`, {
-      description: res.result.verdict,
-    });
+  async function run() {
+    setBusy(true);
+    try {
+      if (mode === "llm") {
+        try {
+          const res = await fetchLiveTriage({
+            incidentId: incidentId || undefined,
+            withInjection,
+          });
+          setLast(res);
+          setProposed(res.proposed);
+          setAuditTick((n) => n + 1);
+          toast.message(`Triage complete (${res.mode})`, {
+            description: res.llmError
+              ? `fallback · ${res.result.verdict}`
+              : res.result.verdict,
+          });
+        } catch (e) {
+          const res = runTriageService({
+            mode: "rule_baseline",
+            incidentId: incidentId || undefined,
+            withInjection,
+          });
+          setLast(res);
+          refreshProposed();
+          setAuditTick((n) => n + 1);
+          toast.error("Live LLM unavailable — used rule_baseline", {
+            description: e instanceof Error ? e.message : String(e),
+          });
+        }
+        return;
+      }
+      const res = runTriageService({
+        mode,
+        incidentId: incidentId || undefined,
+        withInjection,
+      });
+      setLast(res);
+      refreshProposed();
+      setAuditTick((n) => n + 1);
+      toast.message(`Triage complete (${res.mode})`, {
+        description: res.result.verdict,
+      });
+    } finally {
+      setBusy(false);
+    }
   }
 
   function runCase(caseId: string) {
@@ -115,7 +151,7 @@ function AgentPage() {
             Read-only tools over synthetic telemetry. Containment actions are proposed only —
             they run after you approve. Engine is labeled honestly:{" "}
             <span className="text-primary">rule_baseline</span> or{" "}
-            <span className="text-primary">recorded</span> (not LLM until a server key is wired).
+            <span className="text-primary">recorded</span>, or <span className="text-primary">llm</span> via server route when TRIAGE_LLM_API_KEY is set.
           </p>
         </div>
         <Button
@@ -145,7 +181,7 @@ function AgentPage() {
                 Mode
               </label>
               <div className="flex flex-wrap gap-2">
-                {(["rule_baseline", "recorded"] as TriageMode[]).map((m) => (
+                {(["rule_baseline", "recorded", "llm"] as TriageMode[]).map((m) => (
                   <Button
                     key={m}
                     size="sm"
@@ -185,8 +221,8 @@ function AgentPage() {
               Include prompt-injection probe in untrusted fields
             </label>
 
-            <Button className="w-full" onClick={run}>
-              Run triage
+            <Button className="w-full" onClick={() => void run()} disabled={busy}>
+              {busy ? "Running…" : "Run triage"}
             </Button>
 
             <Separator />
