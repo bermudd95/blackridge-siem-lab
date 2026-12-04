@@ -1,4 +1,5 @@
 import type { SiemEvent, SourceKind } from "./types.ts";
+import { formatTsPT, formatTsShortPT } from "@/lib/time";
 
 export type ParsedQuery = {
   fields: Record<string, string>;
@@ -138,18 +139,13 @@ export const SAVED_SEARCHES = [
   { label: "Notables", query: "severity=critical" },
 ];
 
+/** Display timestamps in Pacific (America/Los_Angeles). Storage remains UTC. */
 export function formatTs(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Invalid timestamp";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+  return formatTsPT(iso, { withZone: false });
 }
 
 export function formatTsShort(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "--:--:--";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+  return formatTsShortPT(iso);
 }
 
 export const SOURCE_LABEL: Record<SourceKind, string> = {
