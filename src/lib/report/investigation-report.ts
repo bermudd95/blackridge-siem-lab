@@ -1,9 +1,10 @@
 import type { InvestigationCase, ConvergedScenario } from "@/lib/converged/types";
 import { INDICATOR_DISCLAIMER } from "@/lib/converged/evidence";
+import { formatTsPT } from "@/lib/time";
 import { buildDocx, downloadBlob, type DocParagraph } from "./docx-builder";
 
 function fmtTs(iso: string): string {
-  return iso.replace(".000Z", "Z");
+  return formatTsPT(iso);
 }
 
 function statusLabel(status: string): string {
@@ -39,7 +40,7 @@ export function downloadInvestigationDocx(
     },
     {
       type: "body",
-      text: `Document type: Security investigation report (preliminary) · Generated: ${new Date().toISOString().replace(".000Z", "Z")}`,
+      text: `Document type: Security investigation report (preliminary) · Generated: ${formatTsPT(new Date().toISOString())}`,
       muted: true,
     },
     { type: "spacer" },
@@ -168,7 +169,7 @@ export function downloadInvestigationDocx(
     { type: "heading", level: 2, text: "7. Chain of custody" },
     {
       type: "body",
-      text: "Timestamp (UTC) | Actor | Action | Note | Evidence ID",
+      text: "Timestamp (PT) | Actor | Action | Note | Evidence ID",
       bold: true,
     },
     ...(c.custody.length
