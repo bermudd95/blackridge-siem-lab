@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { formatNowPT } from "@/lib/time";
 import { EVENTS } from "@/lib/siem/events";
 import { ATTACKS } from "@/lib/siem/attacks";
 
@@ -19,20 +20,14 @@ const NAV = [
 ] as const;
 
 function Clock() {
-  const [now, setNow] = useState("2026-10-02 17:19:00");
+  const [now, setNow] = useState(() => formatNowPT());
   useEffect(() => {
-    const tick = () => {
-      const d = new Date();
-      const pad = (n: number) => String(n).padStart(2, "0");
-      setNow(
-        `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`,
-      );
-    };
+    const tick = () => setNow(formatNowPT());
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
   }, []);
-  return <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{now} UTC</span>;
+  return <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{now}</span>;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
