@@ -44,7 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <TooltipProvider delayDuration={250}>
       <div className="flex min-h-dvh flex-col bg-background text-foreground">
         <p className="no-print bg-banner px-4 py-1.5 text-center text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-          TRAINING ENVIRONMENT · SYNTHETIC TELEMETRY · MERIDIAN CAPITAL
+          TRAINING ENVIRONMENT · LAB TELEMETRY · MERIDIAN CAPITAL
         </p>
         <header className="no-print sticky top-0 z-40 flex items-center gap-3 border-b border-border bg-background/95 px-3 py-2.5 backdrop-blur-sm md:px-4">
           <Button
@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden font-mono text-[11px] text-subtle sm:inline">
-              {EVENTS.length} synthetic events · {ATTACKS.length} scenarios
+              {EVENTS.length} events · {ATTACKS.length} scenarios
             </span>
             <Clock />
           </div>
@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               })}
             </nav>
             <p className="mt-auto hidden px-4 pb-4 text-[11px] leading-relaxed text-subtle md:block">
-              Synthetic indexes: winevent, honeypot, network. Scenario window: 01–02 Oct 2026.
+              Indexes: winevent, honeypot, network. Scenario window: 01–02 Oct 2026.
             </p>
           </aside>
           <main className="min-w-0 flex-1">{children}</main>
