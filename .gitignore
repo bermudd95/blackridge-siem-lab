@@ -12,3 +12,7 @@ screenshots/
 .DS_Store
 AGENTS.md
 AGENTS.project.md
+
+# Generated converged datasets (regenerate with tools/generate_data.py)
+public/data/converged/**/*.json
+public/data/converged/**/*.sha256
