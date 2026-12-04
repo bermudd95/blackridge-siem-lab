@@ -1,5 +1,5 @@
-import type { Attack } from "./types";
-import { HASHES } from "./intel";
+import type { Attack } from "./types.ts";
+import { HASHES } from "./intel.ts";
 
 export const ATTACKS: Attack[] = [
   {
