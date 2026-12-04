@@ -1,4 +1,4 @@
-import type { SiemEvent, SourceKind } from "./types";
+import type { SiemEvent, SourceKind } from "./types.ts";
 
 export type ParsedQuery = {
   fields: Record<string, string>;
