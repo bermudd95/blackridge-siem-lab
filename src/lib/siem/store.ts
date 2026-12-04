@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import type { SiemEvent } from "./types";
-import { eventsForAttack } from "./events";
+import type { SiemEvent } from "./types.ts";
+import { eventsForAttack } from "./events.ts";
 
 type HuntState = {
   playing: boolean;
