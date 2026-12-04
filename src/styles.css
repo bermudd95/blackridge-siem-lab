@@ -118,19 +118,54 @@
   }
 }
 
-.live-dot {
-  animation: live-pulse 1.6s ease-in-out infinite;
-}
-
 .row-enter {
   animation: row-enter 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+
   html,
-  body {
-    background: #fff !important;
-    color: #111 !important;
+  body,
+  #app {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .bg-background,
+  .bg-card,
+  .bg-secondary,
+  .bg-muted,
+  .bg-accent,
+  .bg-banner,
+  .bg-critical\/10,
+  [class*="bg-critical"] {
+    background: #ffffff !important;
+  }
+
+  .text-foreground,
+  .text-muted-foreground,
+  .text-subtle,
+  .text-primary,
+  .text-critical,
+  h1,
+  h2,
+  h3,
+  p,
+  li,
+  td,
+  th,
+  span {
+    color: #111111 !important;
+  }
+
+  .border,
+  .border-border,
+  .border-critical\/30,
+  [class*="border-"] {
+    border-color: #cccccc !important;
   }
 
   .no-print {
@@ -138,10 +173,31 @@
   }
 
   .print-document {
-    background: #fff !important;
-    color: #111 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
     box-shadow: none !important;
     max-width: none !important;
     padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  .print-document section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-document table {
+    break-inside: auto;
+  }
+
+  .print-document tr {
+    break-inside: avoid;
+  }
+
+  .print-callout {
+    background: #f5f5f5 !important;
+    border: 1px solid #bbbbbb !important;
+    color: #111111 !important;
   }
 }
