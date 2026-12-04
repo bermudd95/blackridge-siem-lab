@@ -35,47 +35,48 @@ function ReportPage() {
 
       <article className="print-document rounded-xl border border-border bg-card px-5 py-8 md:px-12 md:py-12">
         <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
-          TRAINING EXERCISE · SYNTHETIC DATA · 2 October 2026
+          TRAINING EXERCISE · LAB DATA · 2 October 2026
         </p>
         <h1 className="mt-3 text-3xl font-medium tracking-tight md:text-4xl">
           Simulated incident assessment
         </h1>
-        <p className="mt-3 text-base text-muted-foreground">
+        <p className="mt-3 text-base leading-relaxed text-muted-foreground">
           Four simulated campaigns against the fictional Meridian Capital environment on 1 October 2026. All event records,
-          impact figures, and response timings are synthetic scenario data created for training.
+          impact figures, and response timings are lab scenario data created for training.
         </p>
 
-        <section className="mt-8 rounded-md border border-critical/30 bg-critical/10 p-5">
-          <p className="text-[11px] uppercase tracking-wide text-critical">Scenario risk rating · Critical</p>
-          <p className="mt-2 text-sm leading-relaxed">
-            In the simulated Ticket Forge campaign, directory replication activity and creation of a privileged account were observed. The scenario assumes krbtgt rotation is incomplete. Ledgerlock models encryption of the Q3 close share, while Silent Siphon models exposure of 42,118 fictional employee records. Night Latch demonstrates a successful login to a decoy honeypot; it does not prove production credential reuse.
+        <section className="print-callout mt-8 rounded-md border border-critical/30 bg-critical/10 p-5">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-critical">Scenario risk rating · Critical</p>
+          <p className="mt-2 text-sm leading-relaxed text-foreground">
+            In the simulated Ticket Forge campaign, directory replication activity and creation of a privileged account were
+            observed. The scenario assumes krbtgt rotation is incomplete. Ledgerlock models encryption of the Q3 close share,
+            while Silent Siphon models exposure of 42,118 fictional employee records. Night Latch demonstrates a successful
+            login to a decoy honeypot; it does not prove production credential reuse.
           </p>
         </section>
 
         <section className="mt-10">
           <h2 className="text-lg font-medium">What the board needs to know</h2>
-          <ol className="mt-4 space-y-4 text-sm leading-relaxed text-muted-foreground">
+          <ol className="mt-4 list-decimal space-y-4 pl-5 text-sm leading-relaxed text-muted-foreground">
             <li>
-              <span className="text-foreground">The scenario links multiple attack paths.</span>{" "}
-              Ledgerlock models a foothold on FIN-WS-14; Ticket Forge models service-account abuse and privileged
-              account creation. In a real investigation, analysts would need to validate these relationships against
-              independently collected evidence.
+              <span className="font-medium text-foreground">The scenario links multiple attack paths.</span> Ledgerlock models a
+              foothold on FIN-WS-14; Ticket Forge models service-account abuse and privileged account creation. In a real
+              investigation, analysts would need to validate these relationships against independently collected evidence.
             </li>
             <li>
-              <span className="text-foreground">The scenario models potential people-data exposure.</span> Silent Siphon represents
-              DNS-based transfer of a fictional HRIS dataset. In a real incident, Legal and Privacy teams would assess
-              notification obligations using verified facts and applicable jurisdictional requirements.
+              <span className="font-medium text-foreground">The scenario models potential people-data exposure.</span> Silent
+              Siphon represents DNS-based transfer of a fictional HRIS dataset. In a real incident, Legal and Privacy teams
+              would assess notification obligations using verified facts and applicable jurisdictional requirements.
             </li>
             <li>
-              <span className="text-foreground">Detection coverage determines investigative confidence.</span>{" "}
-              The synthetic events illustrate how honeypot, Sysmon, and firewall telemetry can support detection.
-              The scenario also highlights visibility gaps involving endpoint response, DNS volume baselining, and
-              legacy Kerberos encryption.
+              <span className="font-medium text-foreground">Detection coverage determines investigative confidence.</span> The
+              lab events illustrate how honeypot, Sysmon, and firewall telemetry can support detection. The scenario also
+              highlights visibility gaps involving endpoint response, DNS volume baselining, and legacy Kerberos encryption.
             </li>
             <li>
-              <span className="text-foreground">Do not assume recovery. Prioritize identity containment.</span>{" "}
-              In this scenario, ransom was not paid. A real forest-compromise recovery plan may include controlled
-              krbtgt rotation, privileged credential resets, ticket invalidation, and restoration from verified backups.
+              <span className="font-medium text-foreground">Do not assume recovery. Prioritize identity containment.</span> In
+              this scenario, ransom was not paid. A real forest-compromise recovery plan may include controlled krbtgt
+              rotation, privileged credential resets, ticket invalidation, and restoration from verified backups.
             </li>
           </ol>
         </section>
@@ -153,7 +154,7 @@ function ReportPage() {
             <li>Accept that finance workstations must lose write access to the canonical close share before the next freeze.</li>
           </ol>
           <p className="mt-6 text-xs text-subtle">
-            Blackridge SIEM Lab · synthetic telemetry for training · not a production investigation. Mapped to
+            Blackridge SIEM Lab · lab telemetry for training · not a production investigation. Mapped to
             evidence in the winevent, honeypot, and network indexes for 1–2 October 2026.
           </p>
         </section>
