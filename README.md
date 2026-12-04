@@ -1,10 +1,12 @@
 # Blackridge SIEM Lab
 
-An interactive Security Operations Center (SOC) training application built around a fictional enterprise environment, Meridian Capital. The lab presents synthetic Windows/Sysmon, Cowrie honeypot, and Palo Alto firewall events through a SIEM-style dashboard, and includes an optional **LLM-assisted alert triage agent** with human-in-the-loop containment gates.
+An interactive Security Operations Center (SOC) training application built around a fictional enterprise environment, **Meridian Capital**. The lab presents synthetic Windows/Sysmon, Cowrie honeypot, and Palo Alto firewall events through a SIEM-style dashboard, adds a **converged loss-prevention** case module (physical, transactional, and logical telemetry), and includes an optional **LLM-assisted alert triage agent** with human-in-the-loop containment gates.
 
-The application is designed to demonstrate investigation workflows, event search, incident correlation, detection reasoning, executive reporting, and safe agentic triage patterns. It is a self-contained portfolio simulation—not a production SIEM, live log collector, or real incident-response environment.
+The application is designed to demonstrate investigation workflows, event search, incident correlation, detection reasoning, executive and formal investigation reporting, and safe agentic triage patterns. It is a self-contained portfolio simulation—not a production SIEM, live log collector, or real incident-response environment.
 
 **Live demo:** [https://blackridge-siem-lab.vercel.app](https://blackridge-siem-lab.vercel.app)
+
+> **Note:** Deployments may lag GitHub `main` if the Vercel project hits rate limits. Prefer the latest commit on this repository when verifying behavior.
 
 ## What the lab demonstrates
 
@@ -16,10 +18,12 @@ The application is designed to demonstrate investigation workflows, event search
 - Attack timeline reconstruction and incident correlation
 - MITRE ATT&CK technique mapping
 - IOC review and analyst note-taking
-- Executive reporting and risk-based remediation planning
+- Executive briefing and formal investigation reporting
+- **Converged LP cases** correlating badge/camera, POS, and VPN/system logins
 - **LLM-assisted triage** with read-only tools, citation validation, prompt-injection resistance, approval gates, and an audit trail
+- Display of lab timestamps in **Pacific Time** (`America/Los_Angeles`); storage remains UTC ISO
 
-## Scenarios
+## SIEM scenarios
 
 | ID | Scenario | Investigation focus |
 | --- | --- | --- |
@@ -28,15 +32,52 @@ The application is designed to demonstrate investigation workflows, event search
 | BR-2026-0143 | Silent Siphon | DNS TXT activity, suspicious endpoint behavior, and simulated data-exfiltration indicators |
 | BR-2026-0144 | Ticket Forge | VPN authentication anomalies, Kerberoasting indicators, directory replication activity, and privileged account creation |
 
-All campaigns, hostnames, user identities, IP relationships, hashes, event records, timestamps, detection metrics, and business-impact figures are synthetic training data. They do not describe an actual organization or confirmed production compromise. Credential-like values are redacted in the public dataset.
+All campaigns, hostnames, user identities, IP relationships, hashes, event records, timestamps, detection metrics, and business-impact figures are synthetic training data. They do not describe an actual organization or confirmed production compromise. Credential-like values are redacted in the public dataset. Benign background activity is mixed into the stream so volume and search views are not limited to attack-only traffic.
+
+## Converged loss-prevention module (`/converged`)
+
+Meridian Capital’s retail/branch side is modeled as a **converged security** case workspace: physical (badge, cash room, camera), transactional (POS refunds, voids, no-sales), and logical (VPN and system logins).
+
+| Scenario | Focus |
+| --- | --- |
+| Quiet Refunds | Repeated no-receipt refunds to recurring card last-fours on a shift pattern |
+| Dark Window | Camera offline overlapping void spike and cash-room access |
+| Borrowed Badge | Badge use at a store while the identity shows remote VPN activity; after-hours POS admin login |
+| Legitimate Night | Off-hours access and voids explained by overnight inventory (benign / false-positive test) |
+
+### Investigation hygiene (intentional)
+
+- **Reported indicators (leads)** are detection outputs and case associations—not verified facts.
+- **Verified evidence** appears only after **Hash & preserve export** (SHA-256 via Web Crypto) and is listed under chain of custody.
+- Timeline rows are **unexported leads** until that step.
+- Word reports distinguish **hypotheses** from **established findings** (empty inventory ⇒ no established misconduct findings).
+- Fairness language: indicators are not accusations; referral to HR/Legal is a process step, not a conclusion.
+- Frameworks mapped illustratively: ACFE Fraud Tree categories, MITRE insider / ATT&CK where relevant, NIST SP 800-61 style response framing.
+
+### Formal Word investigation report
+
+From a case page, **Download report (Word)** produces a Meridian-header `.docx` (client-side OOXML, no external report service) with:
+
+1. Executive summary
+2. Case overview
+3. Reported indicators (leads)
+4. Preliminary assessment
+5. Verified evidence
+6. Evidence inventory
+7. Chain of custody
+8. Recommended investigative actions (badge / VPN / POS / camera as applicable)
+9. Hypotheses vs established findings
+10. Data integrity notices (e.g. `openedAt` vs custody timestamp mismatches are **flagged**, not silently fixed)
+11. Scenario narrative labeled as training context only
+12–13. Case-file recommendations, limitations, and synthetic-data disclaimer
 
 ## Application features
 
 ### Overview
 - Summary metrics for the synthetic event dataset
-- Event volume visualizations by source
+- Event volume visualizations by source (system / honeypot / firewall)
 - Severity and source distribution
-- Attack replay to inspect a scenario's event sequence
+- Attack replay to inspect a scenario’s event sequence
 
 ### Search
 The search page supports a deliberately limited SPL-style syntax for searching the in-memory training dataset.
@@ -58,13 +99,20 @@ Supported field filters include `source`, `sourcetype`, `index`, `host`, `severi
 ### Incidents
 - Four multi-stage attack scenarios with timeline, IOCs, MITRE mappings, and business context
 - Analyst note-taking (local browser storage only)
-- Status tracking for investigation workflow practice
+- Scenario windows displayed in Pacific Time
 
 ### Sources
 - Synthetic Windows Security / Sysmon, Cowrie honeypot, and Palo Alto traffic views
 
-### Report
-- Executive-style summary, key findings, risk language, and remediation recommendations derived from the selected scenario
+### Briefing (`/report`)
+- Executive-style simulated incident assessment for the SIEM campaigns
+- Print-oriented layout with light, opaque styles for PDF export
+- Scenario findings labeled as **training narrative**, not production forensic conclusions
+
+### Converged LP (`/converged`)
+- Case list and per-case workspace (workflow states, leads, recommendations, evidence, custody)
+- Seeded detection hits and cited event IDs from the lab detection modules
+- Formal Word report download as described above
 
 ### Triage Agent (`/agent`)
 Isolated agent code lives under `src/lib/agent/` so the SIEM simulation stays deterministic.
@@ -95,13 +143,12 @@ GEMINI_API_KEY=your_key_here
 Optional:
 
 ```text
-TRIAGE_LLM_MODEL=gemini-3.5-flash-lite   # default; higher free-tier headroom on many accounts
-# TRIAGE_LLM_MODEL=gemini-3.8-flash
+TRIAGE_LLM_MODEL=gemini-2.0-flash   # or the model id your account supports
 ```
 
-3. Redeploy, open `/agent`, select mode **llm**, run triage.
+3. Redeploy when allowed, open `/agent`, select mode **llm**, run triage.
 
-Other OpenAI-compatible providers still work via `TRIAGE_LLM_API_KEY` / `OPENAI_API_KEY` / `XAI_API_KEY` and matching base URL / model vars. See `.env.example`.
+Other OpenAI-compatible providers still work via `TRIAGE_LLM_API_KEY` / `OPENAI_API_KEY` / `XAI_API_KEY` and matching base URL / model vars. See `.env.example` if present.
 
 **Honest claims:** Only describe the agent as LLM-assisted after a live call succeeds. Free-tier Gemini traffic may be used by Google to improve products; do not send real credentials or customer data. On missing key, HTTP failure, or schema failure the route falls back to `rule_baseline` so the demo stays usable.
 
@@ -110,6 +157,7 @@ Other OpenAI-compatible providers still work via `TRIAGE_LLM_API_KEY` / `OPENAI_
 ```bash
 npm run test:agent   # pure-logic unit tests (guardrails, citations, schema)
 npm run eval         # labeled cases: rule_baseline accuracy, injection resistance
+npm run test:converged   # when present — converged detection / evidence helpers
 ```
 
 Report real numbers. A modest score with zero hallucinated citations is stronger than an inflated 100% on a tiny set.
@@ -126,6 +174,8 @@ Report real numbers. A modest score with zero hallucinated citations is stronger
 | Icons and UI | Lucide React, Radix UI primitives |
 | Build and development | Vite, Nitro |
 | Deployment configuration | Vercel JSON configuration |
+| Reports | Client-side minimal OOXML (`.docx`) builder |
+| Time display | `Intl` / `America/Los_Angeles` (Pacific) |
 | Live triage (optional) | Gemini free tier (OpenAI-compatible + native generateContent fallback) |
 
 ## Run locally
@@ -139,7 +189,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:8080](http://localhost:8080).
+Open [http://localhost:8080](http://localhost:8080) (or the port Vite prints).
 
 ```bash
 npm run typecheck
@@ -156,12 +206,13 @@ For local **llm** mode, set `GEMINI_API_KEY` in the environment (or a local `.en
 
 - **Input validation:** Search input has a maximum length, token limit, control-character rejection, and allowlisted field names.
 - **Safe rendering:** Event content and analyst notes are rendered as text; the application does not inject user-controlled HTML.
-- **Local note handling:** Analyst notes are limited in length and stored only in the current browser's local storage. Do not enter real credentials, personal information, or confidential incident details.
+- **Local note handling:** Analyst notes are limited in length and stored only in the current browser’s local storage. Do not enter real credentials, personal information, or confidential incident details.
 - **Clipboard handling:** IOC copying checks browser clipboard availability and handles permission failures.
 - **Deployment headers:** The Vercel configuration sets MIME-sniffing protection, clickjacking protection, a restrictive referrer policy, permissions restrictions, and HTTPS Strict Transport Security.
 - **Agent isolation:** Agent logic is under `src/lib/agent/` and does not mutate the SIEM simulation.
 - **Server-only secrets:** API keys are read only in Nitro/server routes; they are never shipped to the browser.
 - **Untrusted event data:** Raw log fields are wrapped as untrusted input; injection-style strings must escalate, not close the case.
+- **Evidence hashing:** Case exports use Web Crypto SHA-256 and append custody rows; digests are displayable in the UI and Word report.
 - **No unnecessary account surface:** The lab does not require user accounts or a database for the core simulation.
 - **No external telemetry ingestion:** The app cannot monitor a real network or receive live endpoint events in its current form.
 
@@ -169,17 +220,19 @@ These controls are implementation choices for this portfolio application. They d
 
 ## Limitations
 
-- Event records are generated from deterministic synthetic data.
+- Event records are generated from deterministic synthetic data (including a compact production subset suitable for deploy size limits).
 - Search is an in-memory demonstration and is not a complete SPL implementation.
 - Attack replay animates existing records; it does not execute attacks or ingest live telemetry.
 - Analyst notes remain in browser storage and are not synchronized between devices.
 - Incident statuses, detection timings, and impact estimates are scenario assumptions.
-- MITRE ATT&CK mappings are educational references and should be validated against the precise observed behavior in a real investigation.
+- MITRE ATT&CK and fraud-framework mappings are educational references and should be validated against precise observed behavior in a real investigation.
+- Converged POS/badge/VPN rows are lab seeds; they are not extracts from real retail systems.
 - Live LLM quality depends on the chosen model and free-tier rate limits; failures fall back to the deterministic baseline.
+- Hosted deploys depend on the Vercel plan and project rate limits.
 
 ## Disclaimer
 
-This project is for cybersecurity education, demonstration, and portfolio-development purposes. All organizations, people, hostnames, credentials, attack campaigns, and telemetry are fictional or sanitized. No unauthorized access, live attack activity, or testing against production systems is performed by this application.
+This project is for cybersecurity education, demonstration, and portfolio-development purposes. All organizations, people, hostnames, credentials, attack campaigns, stores, employees, and telemetry are fictional or sanitized. No unauthorized access, live attack activity, or testing against production systems is performed by this application.
 
 ## Author
 
