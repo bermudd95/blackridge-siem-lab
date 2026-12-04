@@ -39,7 +39,7 @@ function IncidentsPage() {
                   <h2 className="mt-2 text-lg font-medium">{a.name}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">{a.headline}</p>
                   <p className="mt-3 font-mono text-[11px] text-subtle">
-                    {formatTs(a.started)} → {formatTs(a.ended)} UTC · {n} correlated events · MTTD {a.mttd}
+                    {formatTs(a.started)} → {formatTs(a.ended)} PT · {n} correlated events · MTTD {a.mttd}
                   </p>
                 </div>
                 <span className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground">
