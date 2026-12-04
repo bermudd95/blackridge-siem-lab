@@ -17,6 +17,7 @@ import {
 } from "@/lib/converged/seed-data";
 import type { CaseStatus } from "@/lib/converged/types";
 import { downloadInvestigationDocx } from "@/lib/report/investigation-report";
+import { formatTsPT } from "@/lib/time";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/converged/$id")({
@@ -161,15 +162,15 @@ function CaseDetail() {
           </CardHeader>
           <CardContent>
             <p className="mb-2 text-[12px] text-muted-foreground">
-              Lab event associations for investigation scoping. Not verified evidence until hashed export appears below.
+              Lab event associations for investigation scoping. Not verified evidence until hashed export appears below. Times in Pacific.
             </p>
             <ul className="flex flex-col gap-2">
               {timeline.map((row) => (
                 <li
                   key={row.id}
-                  className="grid grid-cols-[7.5rem_4.5rem_1fr] gap-2 border-b border-border/50 py-1.5 font-mono text-[11px] last:border-0 md:grid-cols-[10rem_5rem_1fr]"
+                  className="grid grid-cols-[11rem_4.5rem_1fr] gap-2 border-b border-border/50 py-1.5 font-mono text-[11px] last:border-0 md:grid-cols-[13rem_5rem_1fr]"
                 >
-                  <span className="text-subtle">{row.ts.replace(".000Z", "Z")}</span>
+                  <span className="text-subtle">{formatTsPT(row.ts)}</span>
                   <span className="text-muted-foreground">{row.channel}</span>
                   <span className="text-foreground">{row.label}</span>
                 </li>
@@ -269,7 +270,7 @@ function CaseDetail() {
                   <p className="text-foreground">{e.label}</p>
                   <p className="break-all text-subtle">SHA-256 {e.sha256}</p>
                   <p className="text-subtle">
-                    {e.capturedAt} · {e.capturedBy} · {e.eventIds.length} events
+                    {formatTsPT(e.capturedAt)} · {e.capturedBy} · {e.eventIds.length} events
                   </p>
                 </div>
               ))
@@ -284,7 +285,7 @@ function CaseDetail() {
             <ul className="flex flex-col gap-1.5 font-mono text-[11px]">
               {c.custody.map((x, i) => (
                 <li key={i} className="border-b border-border/40 pb-1 text-muted-foreground last:border-0">
-                  <span className="text-subtle">{x.ts.replace(".000Z", "Z")}</span> · {x.actor} · {x.action}
+                  <span className="text-subtle">{formatTsPT(x.ts)}</span> · {x.actor} · {x.action}
                   <br />
                   <span className="text-foreground">{x.note}</span>
                 </li>
