@@ -47,25 +47,34 @@ function buildSeedCases(): InvestigationCase[] {
       storeIds: s.storeIds,
       subjectEmployeeIds: s.primaryEmployeeIds,
       summary: s.headline,
-      findings: relatedHits.slice(0, 4).map((h) => `Indicator: ${h.summary}`),
+      findings: relatedHits.slice(0, 4).map((h) => `Lead: ${h.summary}`),
       confidence: relatedHits.length ? Math.min(0.92, 0.45 + relatedHits.length * 0.1) : 0.3,
       recommendations:
         s.expectedDisposition === "closed_benign"
           ? [
-              "Close as benign operations (scheduled inventory).",
-              "Tune off-hours rules for published inventory nights.",
+              "Validate published inventory / overnight work orders before closing.",
+              "If corroborated, close as benign operations and tune off-hours rules for inventory nights.",
             ]
           : [
-              "Preserve relevant POS and badge exports under chain of custody.",
-              "Refer indicator package to HR/Legal per local policy — not a determination of misconduct.",
+              "Export and hash POS, badge, and VPN/system logs for the cited window before any referral.",
+              "Treat current detection outputs as leads only until source extracts are in the evidence inventory.",
+              "If indicators remain after validation, refer the indicator package to HR/Legal per policy — not as a determination of misconduct.",
             ],
       limitations: [
         INDICATOR_DISCLAIMER,
         "Thresholds are illustrative lab values only.",
-        "Dataset is fully synthetic; no real employees or stores.",
+        "Dataset is fabricated for training; no real employees, stores, or production systems of record.",
+        "UI timeline rows are not a substitute for exported, hashed evidence.",
       ],
       evidence: [],
-      custody: [custodyLine("lab.system", "created", `Case opened from scenario ${s.code}`)],
+      custody: [
+        {
+          ts: "2026-09-24T15:00:00.000Z",
+          actor: "lab.system",
+          action: "created" as const,
+          note: `Case opened from scenario ${s.code}`,
+        },
+      ],
       citedEventIds: cited,
       detectionHitIds: relatedHits.map((h) => `${h.detectionId}:${h.ts}`),
     };

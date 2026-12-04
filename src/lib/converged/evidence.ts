@@ -46,6 +46,6 @@ export function custodyLine(
   };
 }
 
-/** Fairness language — findings are indicators, not determinations of guilt. */
+/** Fairness language — leads/indicators are not determinations of guilt. */
 export const INDICATOR_DISCLAIMER =
-  "Findings in this lab are investigative indicators only. They are not accusations, determinations of policy violations, or findings of fact. Referral to HR or legal is a process step, not a conclusion.";
+  "Items in this lab are investigative indicators and training leads only. They are not accusations, determinations of policy violations, or findings of fact. Unexported timeline rows are not verified evidence. Referral to HR or legal is a process step, not a conclusion.";
