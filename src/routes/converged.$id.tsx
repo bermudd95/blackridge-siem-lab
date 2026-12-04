@@ -16,6 +16,7 @@ import {
   STORES,
 } from "@/lib/converged/seed-data";
 import type { CaseStatus } from "@/lib/converged/types";
+import { downloadInvestigationDocx } from "@/lib/report/investigation-report";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/converged/$id")({
@@ -114,41 +115,7 @@ function CaseDetail() {
   }
 
   function downloadReport() {
-    const md = [
-      `# Investigation report — ${c!.title}`,
-      ``,
-      `**Status:** ${c!.status}`,
-      `**Confidence:** ${Math.round(c!.confidence * 100)}%`,
-      `**Stores:** ${c!.storeIds.join(", ")}`,
-      ``,
-      `## Summary`,
-      c!.summary,
-      ``,
-      `## Findings (indicators only)`,
-      ...c!.findings.map((f) => `- ${f}`),
-      ``,
-      `## Recommendations`,
-      ...c!.recommendations.map((r) => `- ${r}`),
-      ``,
-      `## Limitations`,
-      ...c!.limitations.map((l) => `- ${l}`),
-      ``,
-      `## Evidence`,
-      ...c!.evidence.map((e) => `- ${e.label} · SHA-256 \`${e.sha256}\` · ${e.capturedAt}`),
-      ``,
-      `## Chain of custody`,
-      ...c!.custody.map((x) => `- ${x.ts} · ${x.actor} · ${x.action} · ${x.note}`),
-      ``,
-      `---`,
-      INDICATOR_DISCLAIMER,
-    ].join("\n");
-    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `case-${c!.id}-report.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadInvestigationDocx(c!, scenario);
   }
 
   const subjects = EMPLOYEES.filter((e) => c.subjectEmployeeIds.includes(e.id));
@@ -175,10 +142,10 @@ function CaseDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" disabled={busy} onClick={onPreserve}>
-            Hash &amp; preserve export
+            Hash & preserve export
           </Button>
           <Button variant="secondary" onClick={downloadReport}>
-            Download report (MD)
+            Download report (Word)
           </Button>
         </div>
       </header>
@@ -236,7 +203,7 @@ function CaseDetail() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-medium">Subjects (synthetic)</CardTitle>
+              <CardTitle className="text-sm font-medium">Subjects</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               {subjects.map((e) => (
@@ -287,7 +254,7 @@ function CaseDetail() {
           </CardHeader>
           <CardContent className="space-y-2">
             {c.evidence.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No exports yet. Use “Hash &amp; preserve export”.</p>
+              <p className="text-sm text-muted-foreground">No exports yet. Use “Hash & preserve export”.</p>
             ) : (
               c.evidence.map((e) => (
                 <div key={e.id} className="rounded-sm border border-border px-2 py-2 font-mono text-[11px]">
