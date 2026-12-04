@@ -157,9 +157,12 @@ function CaseDetail() {
       <section className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Timeline</CardTitle>
+            <CardTitle className="text-sm font-medium">Timeline (unexported leads)</CardTitle>
           </CardHeader>
           <CardContent>
+            <p className="mb-2 text-[12px] text-muted-foreground">
+              Lab event associations for investigation scoping. Not verified evidence until hashed export appears below.
+            </p>
             <ul className="flex flex-col gap-2">
               {timeline.map((row) => (
                 <li
@@ -222,15 +225,18 @@ function CaseDetail() {
       <section className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Findings</CardTitle>
+            <CardTitle className="text-sm font-medium">Reported indicators (leads)</CardTitle>
           </CardHeader>
           <CardContent>
+            <p className="mb-2 text-[12px] text-muted-foreground">
+              Detection outputs and case associations — not verified evidence until exports are hashed.
+            </p>
             <ul className="list-disc space-y-1 pl-4 text-sm text-muted-foreground">
               {c.findings.map((f, i) => (
                 <li key={i}>{f}</li>
               ))}
             </ul>
-            <p className="mt-3 text-[12px] text-subtle">Confidence (illustrative): {Math.round(c.confidence * 100)}%</p>
+            <p className="mt-3 text-[12px] text-subtle">Illustrative confidence: {Math.round(c.confidence * 100)}%</p>
           </CardContent>
         </Card>
         <Card>
@@ -250,11 +256,13 @@ function CaseDetail() {
       <section className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Evidence</CardTitle>
+            <CardTitle className="text-sm font-medium">Verified evidence</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {c.evidence.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No exports yet. Use “Hash & preserve export”.</p>
+              <p className="text-sm text-muted-foreground">
+                No verified evidence. Timeline and leads remain unexported until you use “Hash & preserve export.”
+              </p>
             ) : (
               c.evidence.map((e) => (
                 <div key={e.id} className="rounded-sm border border-border px-2 py-2 font-mono text-[11px]">
@@ -288,9 +296,12 @@ function CaseDetail() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-medium">Scenario narrative</CardTitle>
+          <CardTitle className="text-sm font-medium">Scenario narrative (training context)</CardTitle>
         </CardHeader>
         <CardContent>
+          <p className="mb-2 text-[12px] text-muted-foreground">
+            Designed lab storyline only — not a substitute for verified evidence or investigative conclusions.
+          </p>
           <ol className="list-decimal space-y-2 pl-4 text-sm text-muted-foreground">
             {scenario.story.map((s, i) => (
               <li key={i}>{s}</li>
