@@ -77,7 +77,7 @@ function IncidentDetail() {
           <h1 className="mt-2 text-2xl font-medium tracking-tight md:text-3xl">{attack.name}</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{attack.headline}</p>
           <p className="mt-3 font-mono text-[11px] text-subtle">
-            {formatTs(attack.started)} – {formatTs(attack.ended)} UTC · MTTD {attack.mttd} · MTTR {attack.mttr}
+            {formatTs(attack.started)} – {formatTs(attack.ended)} PT · MTTD {attack.mttd} · MTTR {attack.mttr}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
