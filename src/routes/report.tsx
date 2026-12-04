@@ -82,12 +82,16 @@ function ReportPage() {
         </section>
 
         <section className="mt-10">
-          <h2 className="text-lg font-medium">Findings</h2>
+          <h2 className="text-lg font-medium">Scenario findings (training narrative)</h2>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Each block summarizes a designed scenario and its illustrative impact. Treat statements as lab narrative and
+            detection context, not as independently verified forensic conclusions from production systems.
+          </p>
           <div className="mt-4 space-y-8">
             {ATTACKS.map((a, i) => (
               <section key={a.id} className="border-t border-border pt-6">
                 <p className="font-mono text-[11px] text-subtle">
-                  Finding {i + 1} · {a.code}
+                  Scenario {i + 1} · {a.code}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-2">
                   <h3 className="text-base font-medium">{a.name}</h3>
