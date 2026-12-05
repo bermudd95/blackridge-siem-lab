@@ -8,6 +8,19 @@ The application is designed to demonstrate investigation workflows, event search
 
 > **Note:** Deployments may lag GitHub `main` if the Vercel project hits rate limits. Prefer the latest commit on this repository when verifying behavior.
 
+## Contents
+
+1. [What the lab demonstrates](#what-the-lab-demonstrates)
+2. [SIEM scenarios](#siem-scenarios)
+3. [Converged loss-prevention module](#converged-loss-prevention-module-converged)
+4. [Application features](#application-features)
+5. [Live LLM (Gemini)](#live-llm-free-path-gemini)
+6. [Eval harness](#eval-harness)
+7. [Technology stack](#technology-stack)
+8. [Run locally](#run-locally)
+9. [Security notes](#security-and-implementation-notes)
+10. [Limitations](#limitations)
+
 ## What the lab demonstrates
 
 - Security event triage and severity review
@@ -36,40 +49,62 @@ All campaigns, hostnames, user identities, IP relationships, hashes, event recor
 
 ## Converged loss-prevention module (`/converged`)
 
-Meridian Capital’s retail/branch side is modeled as a **converged security** case workspace: physical (badge, cash room, camera), transactional (POS refunds, voids, no-sales), and logical (VPN and system logins).
+Meridian Capital’s retail and branch side is modeled as a **converged security** workspace. Physical controls (badge readers, cash room, cameras), transactional systems (POS refunds, voids, no-sales), and logical access (VPN and system logins) are correlated in one case file so an analyst can practice cross-domain investigation without treating any single stream as proof of misconduct.
+
+### How to open it
+
+1. Open the live demo or run the app locally.
+2. Navigate to **`/converged`** (Converged LP in the app nav).
+3. Select a case from the list to open the case workspace: workflow state, reported indicators, recommendations, evidence panel, and chain-of-custody table.
+4. Use **Hash & preserve export** before treating any row as verified evidence.
+5. Use **Download report (Word)** for a Meridian-header formal investigation report.
+
+### Seeded scenarios
 
 | Scenario | Focus |
 | --- | --- |
 | Quiet Refunds | Repeated no-receipt refunds to recurring card last-fours on a shift pattern |
-| Dark Window | Camera offline overlapping void spike and cash-room access |
+| Dark Window | Camera offline overlapping a void spike and cash-room badge access |
 | Borrowed Badge | Badge use at a store while the identity shows remote VPN activity; after-hours POS admin login |
-| Legitimate Night | Off-hours access and voids explained by overnight inventory (benign / false-positive test) |
+| Legitimate Night | Off-hours access and voids explained by overnight inventory (benign / false-positive control) |
 
-### Investigation hygiene (intentional)
+Each case mixes **normal background activity** with detection hits so triage is not a pure attack-only feed.
 
-- **Reported indicators (leads)** are detection outputs and case associations—not verified facts.
-- **Verified evidence** appears only after **Hash & preserve export** (SHA-256 via Web Crypto) and is listed under chain of custody.
-- Timeline rows are **unexported leads** until that step.
-- Word reports distinguish **hypotheses** from **established findings** (empty inventory ⇒ no established misconduct findings).
-- Fairness language: indicators are not accusations; referral to HR/Legal is a process step, not a conclusion.
-- Frameworks mapped illustratively: ACFE Fraud Tree categories, MITRE insider / ATT&CK where relevant, NIST SP 800-61 style response framing.
+### Investigation hygiene (intentional design)
+
+| Concept | Behavior in the lab |
+| --- | --- |
+| Reported indicators (leads) | Detection outputs and case associations only—not verified facts |
+| Verified evidence | Appears only after **Hash & preserve export** (SHA-256 via Web Crypto) and is listed under chain of custody |
+| Timeline rows | Unexported leads until the hash step |
+| Word reports | Separate **hypotheses** from **established findings**; empty evidence inventory ⇒ no established misconduct findings |
+| Fairness language | Indicators are not accusations; referral to HR/Legal is a process step, not a conclusion |
+| Frameworks | Illustrative mapping to ACFE Fraud Tree categories, MITRE insider / ATT&CK where relevant, NIST SP 800-61 style response framing |
 
 ### Formal Word investigation report
 
-From a case page, **Download report (Word)** produces a Meridian-header `.docx` (client-side OOXML, no external report service) with:
+From a case page, **Download report (Word)** produces a Meridian-header `.docx` (client-side OOXML; no external report service) with:
 
-1. Executive summary
-2. Case overview
-3. Reported indicators (leads)
-4. Preliminary assessment
-5. Verified evidence
-6. Evidence inventory
-7. Chain of custody
-8. Recommended investigative actions (badge / VPN / POS / camera as applicable)
-9. Hypotheses vs established findings
-10. Data integrity notices (e.g. `openedAt` vs custody timestamp mismatches are **flagged**, not silently fixed)
-11. Scenario narrative labeled as training context only
-12–13. Case-file recommendations, limitations, and synthetic-data disclaimer
+1. Executive summary  
+2. Case overview  
+3. Reported indicators (leads)  
+4. Preliminary assessment  
+5. Verified evidence  
+6. Evidence inventory  
+7. Chain of custody  
+8. Recommended investigative actions (badge / VPN / POS / camera as applicable)  
+9. Hypotheses vs established findings  
+10. Data integrity notices (e.g. `openedAt` vs custody timestamp mismatches are **flagged**, not silently fixed)  
+11. Scenario narrative labeled as training context only  
+12–13. Case-file recommendations, limitations, and synthetic-data disclaimer  
+
+Timestamps in the UI and Word export are shown in **Pacific Time**; underlying values remain UTC ISO where stored.
+
+### Implementation notes (portfolio honesty)
+
+- Cases and detection hits are **seeded synthetic data** under `src/lib/converged/` (not extracts from real retail systems).
+- Evidence hashing and custody rows are browser-side (Web Crypto); suitable for demonstrating process, not for production legal holds.
+- The module is intentionally separate from the four SIEM campaign incidents so LP and cyber IR skills can be evaluated independently.
 
 ## Application features
 
