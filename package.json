@@ -8,12 +8,13 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 8081",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/siem/query.test.ts src/lib/agent/agent.test.ts src/lib/converged/detections/detections.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/siem/query.test.ts src/lib/agent/agent.test.ts src/lib/converged/detections/detections.test.ts src/lib/freight-queue/freight-queue.test.ts",
     "lint": "eslint src vite.config.ts",
     "format": "prettier --write src vite.config.ts README.md",
     "eval": "node --experimental-strip-types src/lib/agent/eval.ts",
     "test:agent": "node --experimental-strip-types --test src/lib/agent/agent.test.ts",
     "test:converged": "node --experimental-strip-types --test src/lib/converged/detections/detections.test.ts",
+    "test:freight": "node --experimental-strip-types --test src/lib/freight-queue/freight-queue.test.ts",
     "generate:converged": "python3 tools/generate_data.py --seed 42 --out public/data/converged"
   },
   "dependencies": {
