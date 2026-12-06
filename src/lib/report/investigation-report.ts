@@ -13,10 +13,10 @@ function statusLabel(status: string): string {
 
 /**
  * Formal security investigation report (Word).
- * Structure aligned with professional incident-report practice
- * (report details → chronology with basis → people → impact → evidence
- * references → notifications → unknowns → owned follow-ups → lessons → closure).
- * Distinguishes leads from verified evidence; does not invent facts.
+ * Format aligned to the professional lab template:
+ * purpose + evidence limitation → report/incident details → chronology with basis →
+ * people → impact → evidence references → notifications → unknowns →
+ * owned follow-ups → hypotheses/findings/lessons → integrity → closure.
  */
 export function downloadInvestigationDocx(
   c: InvestigationCase,
@@ -35,64 +35,82 @@ export function downloadInvestigationDocx(
       : null;
 
   const reportGenerated = formatTsPT(new Date().toISOString());
-  const classification = mapSeverityClassification(c, scenario);
+  const caseCode = scenario?.code ?? c.id;
+  const caseTitle = scenario?.name ?? c.title;
+  const classification = mapSeverityClassification(scenario);
 
   const paragraphs: DocParagraph[] = [
     {
       type: "body",
-      text: "CLASSIFICATION: Internal — Training / Lab Use Only",
-      muted: true,
+      text: "SECURITY INCIDENT INVESTIGATION REPORT",
+      bold: true,
     },
     {
       type: "body",
-      text:
-        "How to read this report. Chronology entries identify the basis for each row. " +
-        "Unknowns are left visible. Follow-up actions have owners. " +
-        "Leads are not treated as verified findings until evidence is preserved.",
-      muted: true,
+      text: `${caseTitle.toUpperCase()} | ${caseCode}`,
+      bold: true,
+    },
+    { type: "spacer" },
+
+    {
+      type: "body",
+      text: "REPORT PURPOSE:",
+      bold: true,
     },
     {
       type: "body",
-      text:
-        "Important boundary. This is a Meridian Capital training case in Blackridge SIEM Lab. " +
-        "It is not a statutory, regulatory, or client-required filing. " +
-        "Identity, intent, and misconduct are not asserted beyond what verified evidence supports.",
-      muted: true,
+      text: buildReportPurpose(c, scenario),
     },
     { type: "spacer" },
 
-    // —— 1. Report details ——
-    { type: "heading", level: 2, text: "1. Report details" },
-    kv("Organisation / site", "Meridian Capital (synthetic lab environment)"),
-    kv("Incident / case reference", c.id),
-    kv("Report status", mapReportStatus(c.status)),
-    kv("Report generated", reportGenerated),
-    kv("Assignee / reporter on record", c.assignee),
-    kv("Incident classification / severity", classification),
+    {
+      type: "body",
+      text: "IMPORTANT EVIDENCE LIMITATION:",
+      bold: true,
+    },
+    {
+      type: "body",
+      text: hasVerifiedEvidence
+        ? `${c.evidence.length} evidence item(s) appear in the inventory with lab custody metadata. Timeline entries and unexported event identifiers remain leads until matched to those preserved packages. Working case status (${statusLabel(c.status)}) is not, by itself, a substitute for source-system corroboration.`
+        : `The evidence inventory is empty. Timeline entries and event identifiers are leads from the lab case record, not independently verified source evidence. The recorded “${statusLabel(c.status)}” status is a working case disposition and is not supported by preserved evidence in this report.`,
+    },
     { type: "spacer" },
 
-    // —— 2. Incident details ——
-    { type: "heading", level: 2, text: "2. Incident details" },
-    kv("Case opened (record)", fmtTs(c.openedAt)),
-    kv("Last updated (record)", fmtTs(c.updatedAt)),
-    kv("Location / store scope", c.storeIds.join(", ") || "Not recorded"),
-    kv("Incident type", scenario?.name ?? c.title),
-    kv(
+    // 1
+    { type: "heading", level: 2, text: "1. REPORT DETAILS" },
+    fieldHeader(),
+    field("Organisation / site", "Meridian Capital — synthetic Blackridge SIEM Lab environment"),
+    field("Incident / case reference", `${caseCode} / ${c.id}`),
+    field("Report status", mapReportStatus(c.status)),
+    field("Report generated", reportGenerated),
+    field("Assignee / reporter on record", c.assignee),
+    field("Incident classification / severity", classification),
+    field("Classification", "Internal — Training / Lab Use Only"),
+    { type: "spacer" },
+
+    // 2
+    { type: "heading", level: 2, text: "2. INCIDENT DETAILS" },
+    fieldHeader(),
+    field(
+      "Incident date and time",
+      `${fmtTs(c.openedAt)} — case record opened; scenario activity times are not invented when unspecified`,
+    ),
+    field("Location / store scope", c.storeIds.join(", ") || "Not recorded"),
+    field("Incident type", `${caseTitle}${scenario ? ` — ${scenario.headline}` : ""}`),
+    field(
       "People / subjects associated",
       c.subjectEmployeeIds.length
-        ? c.subjectEmployeeIds.join(", ") + " (case association only — not attribution of intent)"
+        ? `${c.subjectEmployeeIds.join(", ")} — case associations for investigation scoping only; not attribution of intent`
         : "None recorded",
     ),
-    kv("Short summary", c.summary),
+    field("Short summary", c.summary),
     { type: "spacer" },
 
-    // —— 3. Factual chronology ——
-    { type: "heading", level: 2, text: "3. Factual chronology" },
+    // 3
+    { type: "heading", level: 2, text: "3. FACTUAL CHRONOLOGY" },
     {
       type: "body",
-      text:
-        "Record events in time order where known. Each row states the basis. " +
-        "Approximate times are labeled. Do not infer motive in this section.",
+      text: "Chronology reflects only the timestamps and descriptions recorded in the source case. Scenario-window events are not assigned invented times.",
       muted: true,
     },
     {
@@ -108,13 +126,11 @@ export function downloadInvestigationDocx(
     ),
     { type: "spacer" },
 
-    // —— 4. People involved ——
-    { type: "heading", level: 2, text: "4. People involved" },
+    // 4
+    { type: "heading", level: 2, text: "4. PEOPLE INVOLVED" },
     {
       type: "body",
-      text:
-        "Record only information needed for the incident record. " +
-        "Subject employee IDs are investigation-scope associations, not findings of misconduct.",
+      text: "Subject identifiers are recorded only as case associations. They do not establish involvement in wrongdoing.",
       muted: true,
     },
     {
@@ -130,56 +146,24 @@ export function downloadInvestigationDocx(
     ),
     { type: "spacer" },
 
-    // —— 5. Impact and immediate response ——
-    { type: "heading", level: 2, text: "5. Impact and immediate response" },
-    {
-      type: "body",
-      text: "Immediate impact / consequences",
-      bold: true,
-    },
-    {
-      type: "body",
-      text: buildImpactText(c, scenario, hasVerifiedEvidence),
-    },
-    {
-      type: "body",
-      text: "Immediate actions taken",
-      bold: true,
-    },
-    {
-      type: "body",
-      text:
-        `Case ${c.id} opened and assigned to ${c.assignee}. ` +
-        `Working status: ${statusLabel(c.status)}. ` +
-        (hasVerifiedEvidence
-          ? `${c.evidence.length} evidence item(s) preserved under chain of custody.`
-          : "No evidence packages exported or hashed at the time of this report."),
-    },
-    {
-      type: "body",
-      text: "Current position",
-      bold: true,
-    },
-    {
-      type: "body",
-      text:
-        hasVerifiedEvidence
-          ? "Some material is preserved; correlation against systems of record should continue before any referral language is finalized."
-          : "No verified evidence inventory exists yet. Timeline rows and subject associations remain leads until source records are exported, hashed, and reviewed.",
-    },
+    // 5
+    { type: "heading", level: 2, text: "5. IMPACT AND IMMEDIATE RESPONSE" },
+    fieldHeader(),
+    field("Immediate impact / consequences", buildImpactText(c, hasVerifiedEvidence)),
+    field("Immediate actions recorded", buildImmediateActions(c, hasVerifiedEvidence)),
+    field("Current position", buildCurrentPosition(hasVerifiedEvidence)),
     { type: "spacer" },
 
-    // —— 6. Evidence and references ——
-    { type: "heading", level: 2, text: "6. Evidence and references" },
+    // 6
+    { type: "heading", level: 2, text: "6. EVIDENCE AND REFERENCES" },
     {
       type: "body",
-      text:
-        "Identify and reference relevant evidence. Prefer linking controlled material in its authorised location rather than copying it into the report body.",
+      text: "Controlled source material should remain in its authorised system. Do not treat case UI entries or event IDs as verified evidence exports.",
       muted: true,
     },
     {
       type: "body",
-      text: "Reference | Type | Where held / detail | Preservation",
+      text: "Reference | Type | Where held / detail | Preservation / status",
       bold: true,
     },
     ...buildEvidenceRows(c, hasVerifiedEvidence).map(
@@ -190,12 +174,11 @@ export function downloadInvestigationDocx(
     ),
     { type: "spacer" },
 
-    // —— 7. Notifications and escalation ——
-    { type: "heading", level: 2, text: "7. Notifications and escalation" },
+    // 7
+    { type: "heading", level: 2, text: "7. NOTIFICATIONS AND ESCALATION" },
     {
       type: "body",
-      text:
-        "Record internal notifications. External (police, regulator, client) reporting is a separate decision and is not assumed by this lab report.",
+      text: "The source report records internal case activity. It does not establish that any external notification was required or made.",
       muted: true,
     },
     {
@@ -211,12 +194,11 @@ export function downloadInvestigationDocx(
     ),
     { type: "spacer" },
 
-    // —— 8. Outstanding questions / unknowns ——
-    { type: "heading", level: 2, text: "8. Outstanding questions / unknowns" },
+    // 8
+    { type: "heading", level: 2, text: "8. OUTSTANDING QUESTIONS / UNKNOWNS" },
     {
       type: "body",
-      text:
-        "Do not fill gaps with assumptions. Record material questions that remain unanswered and who owns the check.",
+      text: `The following items remain open or require corroboration. The recorded “${statusLabel(c.status)}” disposition should not be interpreted as proof that these checks were completed.`,
       muted: true,
     },
     {
@@ -232,11 +214,16 @@ export function downloadInvestigationDocx(
     ),
     { type: "spacer" },
 
-    // —— 9. Follow-up actions ——
-    { type: "heading", level: 2, text: "9. Follow-up actions" },
+    // 9
+    { type: "heading", level: 2, text: "9. FOLLOW-UP ACTIONS" },
     {
       type: "body",
-      text: "Action | Owner | Status guidance",
+      text: "Actions below are recommendations present in the source case. No completion evidence is recorded in the report unless an export or custody row documents it.",
+      muted: true,
+    },
+    {
+      type: "body",
+      text: "Action | Owner | Status / required outcome",
       bold: true,
     },
     ...buildFollowUps(c, scenario).map(
@@ -247,8 +234,8 @@ export function downloadInvestigationDocx(
     ),
     { type: "spacer" },
 
-    // —— 10. Review, lessons and recommendations ——
-    { type: "heading", level: 2, text: "10. Review, lessons and recommendations" },
+    // 10
+    { type: "heading", level: 2, text: "10. REVIEW, LESSONS AND RECOMMENDATIONS" },
     {
       type: "body",
       text: "Hypotheses (unproven)",
@@ -259,7 +246,7 @@ export function downloadInvestigationDocx(
     ),
     {
       type: "body",
-      text: "Established findings (supported by verified evidence only)",
+      text: "Established findings",
       bold: true,
     },
     ...(hasVerifiedEvidence
@@ -275,13 +262,34 @@ export function downloadInvestigationDocx(
         ] as DocParagraph[])
       : ([
           {
-            type: "bullet" as const,
-            text: "None. With an empty evidence inventory, this report records no established findings beyond case metadata.",
+            type: "body" as const,
+            text: "None established from preserved evidence. The evidence inventory is empty; the report therefore records no independently verified findings beyond case metadata.",
           },
         ] as DocParagraph[])),
     {
       type: "body",
-      text: "Case-file recommendations on record",
+      text: "Lessons to retain",
+      bold: true,
+    },
+    {
+      type: "bullet",
+      text: "Separate verified observations, system-generated leads, scenario narrative, and unknowns.",
+    },
+    {
+      type: "bullet",
+      text: "Preserve and hash source exports before relying on them as evidence.",
+    },
+    {
+      type: "bullet",
+      text: "Validate business context—especially schedules, approvals, and work orders—before classifying activity as suspicious.",
+    },
+    {
+      type: "bullet",
+      text: "A benign working disposition should be accompanied by documented corroboration and a clear rationale.",
+    },
+    {
+      type: "body",
+      text: "Recommendations",
       bold: true,
     },
     ...(c.recommendations.length
@@ -290,151 +298,125 @@ export function downloadInvestigationDocx(
         )
       : [
           {
-            type: "body",
-            text: "None recorded on the case object.",
-            muted: true,
+            type: "bullet",
+            text: "Validate operational context, then correlate exported POS, badge, authentication, and relevant video-system records before final disposition language.",
+          },
+          {
+            type: "bullet",
+            text: "Retain event identifiers as leads only unless and until the underlying records are exported and validated.",
           },
         ]),
-    {
-      type: "body",
-      text: "Lessons to retain",
-      bold: true,
-    },
-    {
-      type: "bullet",
-      text: "Keep observed fact, system-derived leads, and unknown motive separate.",
-    },
-    {
-      type: "bullet",
-      text: "Reference evidence in place; hash and preserve before treating an item as verified.",
-    },
-    {
-      type: "bullet",
-      text: "Empty evidence inventory means no established misconduct findings — even if indicators exist.",
-    },
     { type: "spacer" },
 
-    // —— 11. Data integrity ——
-    { type: "heading", level: 2, text: "11. Data integrity notices" },
-    ...(timestampMismatch
-      ? ([
-          {
-            type: "body" as const,
-            text:
-              `Timestamp discrepancy: case openedAt is ${fmtTs(timestampMismatch.openedAt)}, while the earliest custody “created” entry is ${fmtTs(timestampMismatch.custodyCreatedAt)}. ` +
-              "These values were not silently reconciled.",
-          },
-        ] as DocParagraph[])
-      : ([
-          {
-            type: "body" as const,
-            text: "No openedAt vs custody-created date mismatch was detected at generation time.",
-            muted: true,
-          },
-        ] as DocParagraph[])),
-    {
-      type: "body",
-      text:
-        "Detection thresholds in this lab are illustrative. Cited event IDs refer to the lab event store, not production SIEM or POS certificates of authenticity.",
-      muted: true,
-    },
-    { type: "spacer" },
-
-    // —— Scenario narrative (training only) ——
+    // 11
+    { type: "heading", level: 2, text: "11. DATA INTEGRITY AND SCENARIO CONTEXT" },
+    fieldHeader(),
+    field(
+      "Case record integrity",
+      timestampMismatch
+        ? `Timestamp discrepancy: case openedAt is ${fmtTs(timestampMismatch.openedAt)}, while the earliest custody “created” entry is ${fmtTs(timestampMismatch.custodyCreatedAt)}. Values were not silently reconciled.`
+        : "No openedAt versus custody-created date mismatch was detected at generation time.",
+    ),
+    field(
+      "Detection thresholds",
+      "Illustrative lab values only; not production-calibrated thresholds.",
+    ),
+    field(
+      "Event references",
+      "Cited event IDs refer to the Blackridge lab event store, not production SIEM or POS exports or certificates of authenticity.",
+    ),
     ...(scenario
       ? ([
-          {
-            type: "heading" as const,
-            level: 2 as const,
-            text: "12. Scenario narrative (training context only)",
-          },
-          {
-            type: "body" as const,
-            text:
-              "Designed training context. Not a substitute for verified evidence and not an investigative conclusion.",
-            muted: true,
-          },
-          ...scenario.story.map(
-            (s): DocParagraph => ({
-              type: "bullet",
-              text: s,
-            }),
+          field(
+            "Scenario narrative",
+            `Training context: ${scenario.story.join(" ")}`,
           ),
-          {
-            type: "body" as const,
-            text: `Framework mapping (illustrative): ${scenario.frameworks.join(" · ")}`,
-            muted: true,
-          },
-          { type: "spacer" as const },
+          field(
+            "Framework mapping",
+            `Illustrative mapping: ${scenario.frameworks.join("; ")}. Contextual only — not evidence of a formal incident-response action.`,
+          ),
         ] as DocParagraph[])
       : []),
-
-    // —— Closure ——
-    {
-      type: "heading",
-      level: 2,
-      text: scenario ? "13. Review and closure" : "12. Review and closure",
-    },
-    kv("Working disposition on file", statusLabel(c.status)),
-    kv(
-      "Further action required?",
-      c.status === "closed_benign" || c.status === "closed_other"
-        ? "[ ] Yes  [X] No (working status closed on case record)"
-        : "[X] Yes  [ ] No (case remains open / in progress on case record)",
-    ),
-    {
-      type: "body",
-      text: "Closure comments",
-      bold: true,
-    },
-    {
-      type: "body",
-      text:
-        hasVerifiedEvidence
-          ? `Evidence references are retained under lab custody (${c.evidence.length} item(s)). Remaining unknowns are listed in section 8. This document remains a training work product.`
-          : "No verified evidence inventory. Identity, intent, and policy outcomes remain unresolved where not established by preserved evidence. This document remains a training work product.",
-    },
     { type: "spacer" },
 
-    { type: "heading", level: 2, text: "Limitations and disclaimer" },
+    // 12
+    { type: "heading", level: 2, text: "12. REVIEW AND CLOSURE" },
+    fieldHeader(),
+    field(
+      "Working disposition on file",
+      `${statusLabel(c.status)} — as recorded in the case record`,
+    ),
+    field(
+      "Further action required?",
+      c.status === "closed_benign" || c.status === "closed_other"
+        ? "[ ] Yes  [X] No — working status on case record; evidence validation may remain undocumented"
+        : "[X] Yes  [ ] No — case remains open / in progress on case record",
+    ),
+    field("Closure comments", buildClosureComments(c, hasVerifiedEvidence)),
+    field("Reviewed by", "Not specified in the case record"),
+    field("Date reviewed", "Not specified in the case record"),
+    field("Closed by", "Not specified in the case record"),
+    { type: "spacer" },
+
+    // 13
+    { type: "heading", level: 2, text: "13. LIMITATIONS AND HANDLING NOTICE" },
     ...c.limitations.map((l): DocParagraph => ({ type: "bullet", text: l })),
     { type: "body", text: INDICATOR_DISCLAIMER },
     {
       type: "body",
       text:
-        "SYNTHETIC / LAB DATA DISCLAIMER: Meridian Capital, employee names, stores, badges, POS rows, VPN labels, and detection outcomes in Blackridge are fabricated for security training. Do not use this document as a production investigation work product or as evidence of real-world misconduct.",
+        "SYNTHETIC / LAB DATA DISCLAIMER: Meridian Capital, employee identifiers, store references, event IDs, POS activity, VPN labels, and detection outcomes in Blackridge are fabricated for security training. Do not use this document as a production investigation work product or as evidence of real-world misconduct.",
       muted: true,
     },
   ];
 
   const blob = buildDocx({
-    title: `Security incident investigation report — ${c.title}`,
+    title: `Security incident investigation report — ${caseTitle}`,
     company: "Meridian Capital",
-    subtitle: scenario
-      ? `${scenario.code} · Case ${c.id} · ${statusLabel(c.status)}`
-      : `Case ${c.id} · ${statusLabel(c.status)}`,
+    subtitle: `${caseCode} · Case ${c.id} · ${statusLabel(c.status)}`,
     paragraphs,
   });
   downloadBlob(blob, `case-${c.id}-investigation-report.docx`);
 }
 
-function kv(label: string, value: string): DocParagraph {
-  return { type: "body", text: `${label}: ${value}` };
+function fieldHeader(): DocParagraph {
+  return { type: "body", text: "Field | Record", bold: true };
 }
 
-function mapReportStatus(status: string): string {
-  if (status.startsWith("closed")) return "[ ] Initial  [ ] Updated  [X] Final (working)";
-  if (status === "open" || status === "triage")
-    return "[X] Initial  [ ] Updated  [ ] Final";
-  return "[ ] Initial  [X] Updated  [ ] Final";
+function field(label: string, value: string): DocParagraph {
+  return { type: "body", text: `${label} | ${value}` };
 }
 
-function mapSeverityClassification(
+function buildReportPurpose(
   c: InvestigationCase,
   scenario?: ConvergedScenario,
 ): string {
+  if (scenario) {
+    return (
+      `This report documents a Blackridge SIEM Lab training case (${scenario.code}) ` +
+      `involving ${scenario.headline.toLowerCase()}. ` +
+      `Working case status on the lab record: ${statusLabel(c.status)}.`
+    );
+  }
+  return (
+    `This report documents Blackridge SIEM Lab training case ${c.id} (${c.title}). ` +
+    `Working case status on the lab record: ${statusLabel(c.status)}.`
+  );
+}
+
+function mapReportStatus(status: string): string {
+  if (status === "closed_benign")
+    return "Final (working) — status on case record: closed benign";
+  if (status === "closed_other")
+    return "Final (working) — status on case record: closed other";
+  if (status === "open" || status === "triage")
+    return `Initial (working) — status on case record: ${statusLabel(status)}`;
+  return `Updated (working) — status on case record: ${statusLabel(status)}`;
+}
+
+function mapSeverityClassification(scenario?: ConvergedScenario): string {
   const sev = scenario?.severity ?? "medium";
-  return `${sev.charAt(0).toUpperCase()}${sev.slice(1)} — illustrative lab classification (not a regulatory severity code)`;
+  return `${sev.charAt(0).toUpperCase()}${sev.slice(1)} — illustrative lab classification; not a regulatory severity code`;
 }
 
 function buildChronology(
@@ -444,25 +426,23 @@ function buildChronology(
   const rows: { when: string; what: string; basis: string }[] = [
     {
       when: fmtTs(c.openedAt),
-      what: `Case ${c.id} opened: ${c.title}.`,
+      what: `Case ${c.id} opened: “${c.title}.”`,
       basis: "Case record",
     },
   ];
 
-  if (c.findings.length) {
-    for (const f of c.findings.slice(0, 8)) {
-      rows.push({
-        when: fmtTs(c.openedAt),
-        what: f.replace(/^Indicator:\s*/i, "Lead recorded: "),
-        basis: "Detection / case association (lead — not verified export)",
-      });
-    }
+  for (const f of c.findings.slice(0, 8)) {
+    rows.push({
+      when: fmtTs(c.openedAt),
+      what: f.replace(/^Indicator:\s*/i, "Lead recorded: "),
+      basis: "Detection / case association — lead; not verified export",
+    });
   }
 
   if (scenario?.story?.length) {
-    for (const s of scenario.story.slice(0, 4)) {
+    for (const s of scenario.story) {
       rows.push({
-        when: "(scenario window)",
+        when: "(Scenario window; time not specified)",
         what: s,
         basis: "Training scenario narrative — not a verified finding",
       });
@@ -479,7 +459,7 @@ function buildChronology(
 
   rows.push({
     when: fmtTs(c.updatedAt),
-    what: `Case record last updated. Status: ${statusLabel(c.status)}.`,
+    what: `Case record last updated; status recorded as ${statusLabel(c.status)}.`,
     basis: "Case record",
   });
 
@@ -493,7 +473,7 @@ function buildPeopleRows(
     {
       name: c.assignee,
       role: "Assignee / investigator",
-      involvement: "Case owner on the lab case record.",
+      involvement: "Case owner identified in the lab case record.",
     },
   ];
   for (const id of c.subjectEmployeeIds) {
@@ -501,7 +481,7 @@ function buildPeopleRows(
       name: id,
       role: "Subject association",
       involvement:
-        "Listed for investigation scoping only. Not an assertion of misconduct or intent.",
+        "Listed for investigation scoping only; no assertion of misconduct or intent.",
     });
   }
   if (c.subjectEmployeeIds.length === 0) {
@@ -516,19 +496,30 @@ function buildPeopleRows(
 
 function buildImpactText(
   c: InvestigationCase,
-  scenario?: ConvergedScenario,
-  hasVerifiedEvidence?: boolean,
+  hasVerifiedEvidence: boolean,
 ): string {
-  const parts = [
-    `Working case status is ${statusLabel(c.status)}.`,
-    hasVerifiedEvidence
-      ? "Preserved evidence exists; operational impact is not quantified beyond the case summary."
-      : "No verified evidence inventory; impact remains unconfirmed beyond the case summary.",
-  ];
-  if (scenario?.headline) {
-    parts.push(`Scenario headline (training): ${scenario.headline}`);
+  if (hasVerifiedEvidence) {
+    return `The working case status is “${statusLabel(c.status)}.” Preserved evidence exists in the inventory; operational impact is not quantified beyond the case summary and should not be inferred beyond what those packages support.`;
   }
-  return parts.join(" ");
+  return `The working case status is “${statusLabel(c.status)}.” The report contains no verified evidence inventory; therefore, operational impact and the underlying activity cannot be independently confirmed from preserved source records.`;
+}
+
+function buildImmediateActions(
+  c: InvestigationCase,
+  hasVerifiedEvidence: boolean,
+): string {
+  return (
+    `The case was opened and assigned to ${c.assignee}. The source record shows status “${statusLabel(c.status)}.” ` +
+    (hasVerifiedEvidence
+      ? `${c.evidence.length} evidence package(s) are listed under chain of custody.`
+      : "No evidence packages had been exported or hashed at the time the report was generated.")
+  );
+}
+
+function buildCurrentPosition(hasVerifiedEvidence: boolean): string {
+  return hasVerifiedEvidence
+    ? "Some material is preserved under lab custody. Continue correlation against systems of record before finalizing referral or closure language."
+    : "No verified evidence inventory exists. Timeline rows, detection hits, and subject associations remain investigative leads until relevant source records are exported, integrity-checked, and reviewed.";
 }
 
 function buildEvidenceRows(
@@ -539,25 +530,26 @@ function buildEvidenceRows(
     return [
       {
         ref: "—",
-        type: "None exported",
-        where: "Evidence inventory empty",
+        type: "Evidence inventory",
+        where: "No evidence items exported; inventory is empty.",
         preservation:
-          "Use Hash & preserve export before treating any lead as verified evidence",
+          "Export and hash relevant source records before treating any lead as verified evidence.",
       },
       {
         ref: "LEADS",
         type: "Cited event IDs",
         where: c.citedEventIds.length
-          ? c.citedEventIds.join(", ")
-          : "None recorded",
-        preservation: "Lab event-store references only — not production exports",
+          ? `${c.citedEventIds.join("; ")}. Lab event-store references only.`
+          : "None recorded.",
+        preservation:
+          "Not production exports; not certificates of authenticity; no hashes or preserved export packages recorded.",
       },
     ];
   }
   return c.evidence.map((e) => ({
     ref: e.id,
     type: e.kind,
-    where: `${e.label} · events: ${e.eventIds.join(", ") || "—"} · SHA-256 ${e.sha256.slice(0, 16)}…`,
+    where: `${e.label} · events: ${e.eventIds.join("; ") || "—"} · SHA-256 ${e.sha256.slice(0, 16)}…`,
     preservation: `Captured ${fmtTs(e.capturedAt)} by ${e.capturedBy}`,
   }));
 }
@@ -570,10 +562,10 @@ function buildNotificationRows(
       when: fmtTs(c.openedAt),
       who: c.assignee,
       reason: "Case assignment",
-      action: `Case ${c.id} opened on lab case record`,
+      action: `Case ${c.id} opened on lab case record.`,
     },
   ];
-  for (const x of c.custody.filter((e) => e.action === "exported" || e.action === "created")) {
+  for (const x of c.custody) {
     rows.push({
       when: fmtTs(x.ts),
       who: x.actor,
@@ -585,7 +577,7 @@ function buildNotificationRows(
     when: fmtTs(c.updatedAt),
     who: c.assignee,
     reason: "Record update",
-    action: `Status on file: ${statusLabel(c.status)}. External reporting not assumed.`,
+    action: `Status on file: ${statusLabel(c.status)}. External reporting is not assumed.`,
   });
   return rows;
 }
@@ -596,39 +588,43 @@ function buildUnknowns(
   hasVerifiedEvidence?: boolean,
 ): { q: string; owner: string; status: string }[] {
   const owner = c.assignee;
-  const rows = [
+  const rows: { q: string; owner: string; status: string }[] = [];
+
+  if (scenario?.id === "legitimate-night") {
+    rows.push({
+      q: "Does a published inventory schedule or overnight work order explain the off-hours activity?",
+      owner,
+      status:
+        "Priority validation item before treating the indicators as hostile or confirming the benign explanation.",
+    });
+  }
+  if (scenario?.id === "borrowed-badge") {
+    rows.push({
+      q: "Can badge-in events be reconciled with concurrent VPN geography for the same identity?",
+      owner,
+      status: "Open until badge and VPN exports are preserved and compared.",
+    });
+  }
+
+  rows.push(
     {
       q: "Are detection-derived indicators corroborated by exported source records?",
       owner,
       status: hasVerifiedEvidence
-        ? "Partially addressed — some evidence preserved; continue correlation"
-        : "Open — no verified evidence inventory",
+        ? "Partially addressed — some evidence preserved; continue correlation."
+        : "Open — no verified evidence inventory.",
     },
     {
-      q: "Is any subject association supported by policy context (schedule, tickets, approvals)?",
+      q: "Are subject associations supported by schedules, tickets, approvals, or other policy context?",
       owner,
-      status: "Open — not established in the lab case object",
+      status: "Open — not established in the lab case object.",
     },
     {
-      q: "What is the appropriate disposition after validation (benign, refer, other)?",
+      q: "What disposition is supported after validation?",
       owner,
-      status: `Working status on file: ${statusLabel(c.status)}`,
+      status: `Working status on case record: ${statusLabel(c.status)}; evidentiary basis may be undocumented in the available inventory.`,
     },
-  ];
-  if (scenario?.id === "borrowed-badge") {
-    rows.unshift({
-      q: "Can badge-in events be reconciled with concurrent VPN geography for the same identity?",
-      owner,
-      status: "Open until badge and VPN exports are preserved and compared",
-    });
-  }
-  if (scenario?.id === "legitimate-night") {
-    rows.unshift({
-      q: "Does a published inventory / overnight work order explain off-hours activity?",
-      owner,
-      status: "Priority check before treating indicators as hostile",
-    });
-  }
+  );
   return rows;
 }
 
@@ -641,8 +637,26 @@ function buildFollowUps(
   return actions.slice(0, 8).map((action) => ({
     action,
     owner,
-    status: "Recommended — complete before closure if still open",
+    status: "Recommended — no completion evidence recorded unless an export/custody row documents it.",
   }));
+}
+
+function buildClosureComments(
+  c: InvestigationCase,
+  hasVerifiedEvidence: boolean,
+): string {
+  if (hasVerifiedEvidence) {
+    return (
+      `The case record shows status “${statusLabel(c.status)}.” ` +
+      `${c.evidence.length} evidence item(s) are retained under lab custody. ` +
+      "Remaining unknowns are listed in section 8. This report is a training work product."
+    );
+  }
+  return (
+    `The case record is marked ${statusLabel(c.status)}. ` +
+    "However, no evidence items were exported or hashed, and the report does not document full corroboration of the underlying activity from preserved source records. " +
+    "Identity, intent, and policy outcomes remain unverified where not established by preserved records. This report is a training work product."
+  );
 }
 
 function buildInvestigationActions(
@@ -650,10 +664,10 @@ function buildInvestigationActions(
   scenario?: ConvergedScenario,
 ): string[] {
   const actions = [
-    "Export and hash POS transaction extracts for the cited registers and time windows; retain under chain of custody.",
-    "Pull badge and door/cash-room access logs for the listed stores and subject badge IDs; correlate only after export.",
-    "Obtain VPN and system authentication logs for subject accounts; confirm source network labels independently of the lab UI.",
-    "If camera offline indicators are in scope, request DVR/NVR health and recording continuity reports for the overlapping window.",
+    "Export and hash POS transaction extracts for the cited registers and relevant time windows; retain under chain of custody.",
+    "Export badge and door / cash-room access logs for the listed stores and relevant badge IDs; correlate only after export.",
+    "Obtain VPN and system authentication logs for relevant accounts; independently validate source-network labels.",
+    "If camera-offline indicators are in scope, obtain DVR/NVR health and recording-continuity reports for the overlapping window.",
   ];
 
   if (scenario?.id === "borrowed-badge" || c.id === "borrowed-badge") {
@@ -674,7 +688,8 @@ function buildInvestigationActions(
   }
   if (scenario?.id === "legitimate-night" || c.id === "legitimate-night") {
     actions.unshift(
-      "Priority: confirm published inventory / overnight work order before treating off-hours access or voids as hostile indicators.",
+      "Confirm the published inventory schedule and overnight work order.",
+      "After corroboration, determine disposition. If scheduled inventory explains the activity, document the benign basis and tune off-hours detections for inventory nights.",
     );
   }
 
@@ -689,8 +704,8 @@ function buildHypotheses(
   scenario?: ConvergedScenario,
 ): string[] {
   const base = [
-    "Detection hits may reflect true anomalies, mis-tuned thresholds, or incomplete context (e.g., approved inventory).",
-    "Subject employee IDs on the case are associations for investigation scoping, not attributions of intent.",
+    "Detection hits may reflect genuine anomalies, thresholds that are not sufficiently tuned to scheduled operations, or incomplete contextual data.",
+    "Employee identifiers are case-scope associations only and do not establish intent or policy violations.",
   ];
   if (scenario?.id === "borrowed-badge" || c.id === "borrowed-badge") {
     return [
@@ -713,7 +728,7 @@ function buildHypotheses(
   }
   if (scenario?.id === "legitimate-night" || c.id === "legitimate-night") {
     return [
-      "Hypothesis (benign): Off-hours access and voids are explained by scheduled inventory; case should close as benign if work orders corroborate.",
+      "Benign operational explanation: scheduled overnight inventory may account for off-hours access and elevated voids, if supported by an approved schedule or work order.",
       ...base,
     ];
   }
