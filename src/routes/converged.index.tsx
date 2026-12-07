@@ -1,11 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip as RTooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CONVERGED_SCENARIOS } from "@/lib/converged/scenarios";
 import { detectionMetaList } from "@/lib/converged/detections";
 import { useCases } from "@/lib/converged/cases";
-import { SEED_POS, SEED_BADGE, SEED_CAMERA, SEED_LOGICAL } from "@/lib/converged/seed-data";
+import {
+  caseStatusMix,
+  channelCounts,
+  channelVolumeByDay,
+  openCaseCount,
+  posTypeMix,
+  storeEventMix,
+  totalSeedEvents,
+} from "@/lib/converged/metrics";
 import { SeverityBadge } from "@/components/siem/severity-badge";
 
 export const Route = createFileRoute("/converged/")({
@@ -19,10 +36,26 @@ function statusVariant(status: string) {
   return "medium" as const;
 }
 
+function statusBarClass(status: string): string {
+  if (status === "closed_benign") return "bg-emerald-500/80";
+  if (status === "refer") return "bg-red-500/80";
+  if (status === "investigate") return "bg-amber-500/80";
+  if (status === "triage") return "bg-sky-500/70";
+  return "bg-primary/70";
+}
+
 function ConvergedHome() {
   const cases = useCases((s) => s.cases);
   const detections = detectionMetaList();
-  const eventCount = SEED_POS.length + SEED_BADGE.length + SEED_CAMERA.length + SEED_LOGICAL.length;
+  const channels = channelCounts();
+  const volume = channelVolumeByDay();
+  const statusMix = caseStatusMix(cases);
+  const posMix = posTypeMix();
+  const stores = storeEventMix();
+  const eventTotal = totalSeedEvents();
+  const openCases = openCaseCount(cases);
+  const maxPos = Math.max(1, ...posMix.map((p) => p.count));
+  const maxStore = Math.max(1, ...stores.map((s) => s.count));
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
@@ -34,19 +67,198 @@ function ConvergedHome() {
         <p className="max-w-2xl text-sm text-muted-foreground">
           Correlate physical (badge, camera, cash room), transactional (POS), and logical (VPN / POS backend)
           signals. Findings are <span className="text-foreground">indicators</span>, not accusations. Thresholds
-          are illustrative lab values only.
+          are illustrative lab values only. Metrics below are from the compact LP seed — separate from the SOC
+          overview SIEM dataset.
         </p>
       </header>
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Demo events" value={eventCount} hint="compact seed" />
+        <Kpi label="LP seed events" value={eventTotal} hint="POS · badge · camera · logical" />
         <Kpi label="Scenarios" value={CONVERGED_SCENARIOS.length} hint="incl. benign FP" />
         <Kpi label="Detections" value={detections.length} hint="as code" />
-        <Kpi
-          label="Open cases"
-          value={cases.filter((c) => c.status !== "closed_benign" && c.status !== "closed_other").length}
-          hint={`${cases.length} total`}
-        />
+        <Kpi label="Open cases" value={openCases} hint={`${cases.length} total`} />
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>LP channel volume by day</CardTitle>
+          </CardHeader>
+          <CardContent className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={volume} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                <CartesianGrid stroke="var(--color-border)" vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fill: "var(--color-muted-foreground)", fontSize: 10 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fill: "var(--color-muted-foreground)", fontSize: 10 }}
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
+                <RTooltip
+                  contentStyle={{
+                    background: "var(--color-popover)",
+                    border: "1px solid var(--color-border)",
+                    fontSize: 12,
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="pos"
+                  stackId="1"
+                  name="POS"
+                  stroke="var(--color-primary)"
+                  fill="var(--color-primary)"
+                  fillOpacity={0.3}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="badge"
+                  stackId="1"
+                  name="Badge"
+                  stroke="var(--color-medium)"
+                  fill="var(--color-medium)"
+                  fillOpacity={0.35}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="camera"
+                  stackId="1"
+                  name="Camera"
+                  stroke="var(--color-high)"
+                  fill="var(--color-high)"
+                  fillOpacity={0.3}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="logical"
+                  stackId="1"
+                  name="Logical"
+                  stroke="var(--color-critical, #c45c4a)"
+                  fill="var(--color-critical, #c45c4a)"
+                  fillOpacity={0.25}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Case status mix</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {statusMix.map((row) => (
+              <div key={row.status} className="flex items-center gap-3">
+                <Badge variant={statusVariant(row.status)} className="min-w-[7rem] justify-center">
+                  {row.status.replace(/_/g, " ")}
+                </Badge>
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                  <div
+                    className={`h-full ${statusBarClass(row.status)}`}
+                    style={{
+                      width: `${Math.max(8, (row.count / Math.max(cases.length, 1)) * 100)}%`,
+                    }}
+                  />
+                </div>
+                <span className="w-6 text-right font-mono text-xs tabular-nums text-muted-foreground">
+                  {row.count}
+                </span>
+              </div>
+            ))}
+            <p className="pt-1 text-[11px] text-subtle">
+              Status is lab case state — not a verified disposition without preserved evidence.
+            </p>
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle>Channel health</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {(
+              [
+                ["pos", "POS / transactional", channels.pos],
+                ["badge", "Badge / physical", channels.badge],
+                ["camera", "Camera", channels.camera],
+                ["logical", "Logical (VPN / backend)", channels.logical],
+              ] as const
+            ).map(([key, label, count]) => (
+              <div
+                key={key}
+                className="flex items-start justify-between gap-3 border-b border-border pb-3 last:border-0 last:pb-0"
+              >
+                <div>
+                  <p className="text-sm">{label}</p>
+                  <p className="text-xs text-muted-foreground">seed stream</p>
+                </div>
+                <div className="text-right">
+                  <Badge variant="ok">indexed</Badge>
+                  <p className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground">
+                    {count} events
+                  </p>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>POS type mix</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {posMix.map((row) => (
+              <div key={row.type} className="flex items-center gap-3">
+                <span className="w-20 font-mono text-[11px] text-muted-foreground">{row.type}</span>
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                  <div
+                    className="h-full bg-primary/80"
+                    style={{ width: `${Math.max(6, (row.count / maxPos) * 100)}%` }}
+                  />
+                </div>
+                <span className="w-6 text-right font-mono text-xs tabular-nums text-muted-foreground">
+                  {row.count}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Events by store</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {stores.map((row) => (
+              <div key={row.storeId} className="flex items-center gap-3">
+                <span className="w-28 truncate font-mono text-[11px] text-muted-foreground">
+                  {row.storeId}
+                </span>
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                  <div
+                    className="h-full bg-medium/90"
+                    style={{
+                      width: `${Math.max(6, (row.count / maxStore) * 100)}%`,
+                      background: "var(--color-medium)",
+                    }}
+                  />
+                </div>
+                <span className="w-6 text-right font-mono text-xs tabular-nums text-muted-foreground">
+                  {row.count}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       </section>
 
       <section>
