@@ -4,9 +4,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SeverityBadge } from "@/components/siem/severity-badge";
+import { RelatedCasesPanel } from "@/components/related-cases";
 import { CONVERGED_SCENARIOS } from "@/lib/converged/scenarios";
 import { useCases } from "@/lib/converged/cases";
 import { makeEvidence, INDICATOR_DISCLAIMER } from "@/lib/converged/evidence";
+import {
+  buildEvidencePackage,
+  downloadJsonFile,
+  downloadStoredEvidenceMeta,
+  evidencePackageFilename,
+  packageToPayload,
+} from "@/lib/converged/package-export";
 import {
   EMPLOYEES,
   SEED_BADGE,
@@ -88,28 +96,23 @@ function CaseDetail() {
     );
   }
 
-  async function onPreserve() {
+  async function onPreserveAndDownload() {
     setBusy(true);
     try {
-      const payload = JSON.stringify(
-        {
-          caseId: c!.id,
-          exportedAt: new Date().toISOString(),
-          eventIds: c!.citedEventIds,
-          timeline,
-        },
-        null,
-        2,
-      );
+      const pkg = buildEvidencePackage(c!, timeline);
+      const { json, sha256 } = await packageToPayload(pkg);
       const item = await makeEvidence({
-        label: `Case export ${c!.id}`,
+        label: `Evidence package ${c!.id}`,
         kind: "export",
-        payload,
+        payload: json,
         capturedBy: "lab.analyst",
         eventIds: c!.citedEventIds,
       });
       addEvidence(c!.id, item, "lab.analyst");
-      toast.success("Evidence hashed and custody entry recorded");
+      downloadJsonFile(evidencePackageFilename(c!.id, pkg.exportedAt), json);
+      toast.success("Package downloaded", {
+        description: `SHA-256 ${sha256.slice(0, 16)}… · custody entry recorded`,
+      });
     } finally {
       setBusy(false);
     }
@@ -142,8 +145,8 @@ function CaseDetail() {
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{c.summary}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" disabled={busy} onClick={onPreserve}>
-            Hash & preserve export
+          <Button variant="secondary" disabled={busy} onClick={onPreserveAndDownload}>
+            Download evidence package
           </Button>
           <Button variant="secondary" onClick={downloadReport}>
             Download report (Word)
@@ -162,7 +165,8 @@ function CaseDetail() {
           </CardHeader>
           <CardContent>
             <p className="mb-2 text-[12px] text-muted-foreground">
-              Lab event associations for investigation scoping. Not verified evidence until hashed export appears below. Times in Pacific.
+              Lab event associations for investigation scoping. Not verified evidence until a hashed package is
+              downloaded. Times in Pacific.
             </p>
             <ul className="flex flex-col gap-2">
               {timeline.map((row) => (
@@ -220,6 +224,8 @@ function CaseDetail() {
               ))}
             </CardContent>
           </Card>
+
+          <RelatedCasesPanel module="lp" id={c.id} />
         </div>
       </section>
 
@@ -262,7 +268,7 @@ function CaseDetail() {
           <CardContent className="space-y-2">
             {c.evidence.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No verified evidence. Timeline and leads remain unexported until you use “Hash & preserve export.”
+                No verified evidence. Use “Download evidence package” to hash timeline leads and save a JSON package.
               </p>
             ) : (
               c.evidence.map((e) => (
@@ -272,6 +278,15 @@ function CaseDetail() {
                   <p className="text-subtle">
                     {formatTsPT(e.capturedAt)} · {e.capturedBy} · {e.eventIds.length} events
                   </p>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="mt-1 h-8 px-2 text-[11px]"
+                    onClick={() => downloadStoredEvidenceMeta(e, c.id)}
+                  >
+                    Download item metadata
+                  </Button>
                 </div>
               ))
             )}
