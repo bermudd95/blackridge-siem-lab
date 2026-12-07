@@ -2,14 +2,15 @@
 
 Synthetic **freight** investigation queue for Blackridge: carriers, loads, and model-flagged cases across four workstreams (`theft`, `subcontracting`, `identity_mismatch`, `anomaly`). Each case can be dispositioned **suspend**, **escalate**, or **close**, with a structured **false-positive reason code** when closing noise.
 
-This is portfolio training data. It is not a live TMS, ELD feed, or production risk model.
+**UI:** [`/freight-queue`](https://blackridge-siem-lab.vercel.app/freight-queue) (nav: Freight Queue)
 
-**See also:** root `README.md` (module index) once linked; run `npm run test:freight`.
+This is portfolio training data. It is not a live TMS, ELD feed, or production risk model.
 
 ## What you get
 
 | Piece | Path |
 | --- | --- |
+| Live queue UI | `src/routes/freight-queue.tsx` |
 | Types | `types.ts` |
 | Seed carriers / loads / cases | `seed.ts` |
 | Disposition helper + SLA | `queue.ts` |
@@ -51,4 +52,3 @@ node --experimental-strip-types --test src/lib/freight-queue/freight-queue.test.
 - 5 carriers, 8 loads, 10 model-flagged cases — sized for readable metrics, not statistical significance.
 - `isTruePositive` exists only for lab precision demos; investigators still treat model output as leads.
 - SQL assumes a normalized schema you would load from the seed; no SQLite file is shipped in this module yet.
-- No UI route yet — library + reports only (UI can be a follow-on under `/freight-queue`).
