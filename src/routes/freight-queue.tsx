@@ -12,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RelatedCasesPanel } from "@/components/related-cases";
 import {
   CARRIERS,
   LOADS,
@@ -73,12 +74,6 @@ function FreightQueuePage() {
   const volumeData = metrics.casesPerDay.map((d) => ({
     label: d.day.slice(5),
     count: d.count,
-  }));
-  const precisionData = metrics.precisionByWorkstream.map((r) => ({
-    label: r.workstream.replace(/_/g, " "),
-    precision: r.precision ?? 0,
-    flagged: r.truePositives + (r.closedAsFp > 0 ? 0 : 0),
-    tp: r.truePositives,
   }));
 
   function applyDisposition() {
@@ -223,85 +218,89 @@ function FreightQueuePage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Disposition</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {selected ? (
-              <>
-                <div className="space-y-1 text-sm">
-                  <p className="font-mono text-[11px] text-subtle">{selected.id}</p>
-                  <p className="font-medium">{selected.summary}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {carrierName(selected.carrierId)} · {loadLabel(selected.loadId)}
-                  </p>
-                  <p className="font-mono text-[11px] text-subtle">
-                    Score {(selected.modelScore * 100).toFixed(0)}% · SLA {selected.slaHours}h ·{" "}
-                    {selected.workstream}
-                  </p>
-                  {selectedDisp ? (
+        <div className="flex flex-col gap-4 lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Disposition</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {selected ? (
+                <>
+                  <div className="space-y-1 text-sm">
+                    <p className="font-mono text-[11px] text-subtle">{selected.id}</p>
+                    <p className="font-medium">{selected.summary}</p>
                     <p className="text-xs text-muted-foreground">
-                      Current: <span className="text-foreground">{selectedDisp.disposition}</span>
-                      {selectedDisp.falsePositiveReason
-                        ? ` · FP ${selectedDisp.falsePositiveReason}`
-                        : ""}
+                      {carrierName(selected.carrierId)} · {loadLabel(selected.loadId)}
                     </p>
-                  ) : (
-                    <p className="text-xs text-amber-500/90">No disposition yet — in backlog.</p>
-                  )}
-                </div>
+                    <p className="font-mono text-[11px] text-subtle">
+                      Score {(selected.modelScore * 100).toFixed(0)}% · SLA {selected.slaHours}h ·{" "}
+                      {selected.workstream}
+                    </p>
+                    {selectedDisp ? (
+                      <p className="text-xs text-muted-foreground">
+                        Current: <span className="text-foreground">{selectedDisp.disposition}</span>
+                        {selectedDisp.falsePositiveReason
+                          ? ` · FP ${selectedDisp.falsePositiveReason}`
+                          : ""}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-amber-500/90">No disposition yet — in backlog.</p>
+                    )}
+                  </div>
 
-                <div className="flex flex-wrap gap-2">
-                  {(["suspend", "escalate", "close"] as Disposition[]).map((d) => (
-                    <Button
-                      key={d}
-                      type="button"
-                      size="sm"
-                      variant={disposition === d ? "default" : "secondary"}
-                      onClick={() => setDisposition(d)}
-                    >
-                      {d}
-                    </Button>
-                  ))}
-                </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(["suspend", "escalate", "close"] as Disposition[]).map((d) => (
+                      <Button
+                        key={d}
+                        type="button"
+                        size="sm"
+                        variant={disposition === d ? "default" : "secondary"}
+                        onClick={() => setDisposition(d)}
+                      >
+                        {d}
+                      </Button>
+                    ))}
+                  </div>
 
-                {disposition === "close" ? (
+                  {disposition === "close" ? (
+                    <label className="block space-y-1 text-xs">
+                      <span className="text-muted-foreground">False-positive reason</span>
+                      <select
+                        className="w-full rounded-sm border border-border bg-background px-2 py-2 text-sm"
+                        value={fpReason}
+                        onChange={(e) => setFpReason(e.target.value as FalsePositiveReason)}
+                      >
+                        {FP_REASONS.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
+
                   <label className="block space-y-1 text-xs">
-                    <span className="text-muted-foreground">False-positive reason</span>
-                    <select
-                      className="w-full rounded-sm border border-border bg-background px-2 py-2 text-sm"
-                      value={fpReason}
-                      onChange={(e) => setFpReason(e.target.value as FalsePositiveReason)}
-                    >
-                      {FP_REASONS.map((r) => (
-                        <option key={r} value={r}>
-                          {r}
-                        </option>
-                      ))}
-                    </select>
+                    <span className="text-muted-foreground">Analyst note</span>
+                    <textarea
+                      className="min-h-20 w-full rounded-sm border border-border bg-background px-2 py-2 text-sm"
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="Fact-based note (no assumed motive)"
+                    />
                   </label>
-                ) : null}
 
-                <label className="block space-y-1 text-xs">
-                  <span className="text-muted-foreground">Analyst note</span>
-                  <textarea
-                    className="min-h-20 w-full rounded-sm border border-border bg-background px-2 py-2 text-sm"
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder="Fact-based note (no assumed motive)"
-                  />
-                </label>
+                  <Button type="button" className="w-full" onClick={applyDisposition}>
+                    Apply disposition
+                  </Button>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">Select a case from the queue.</p>
+              )}
+            </CardContent>
+          </Card>
 
-                <Button type="button" className="w-full" onClick={applyDisposition}>
-                  Apply disposition
-                </Button>
-              </>
-            ) : (
-              <p className="text-sm text-muted-foreground">Select a case from the queue.</p>
-            )}
-          </CardContent>
-        </Card>
+          {selected ? <RelatedCasesPanel module="freight" id={selected.id} /> : null}
+        </div>
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
