@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HuntPanel } from "@/components/siem/hunt-panel";
 import { EventRow } from "@/components/siem/event-row";
 import { SeverityBadge } from "@/components/siem/severity-badge";
+import { RelatedCasesPanel } from "@/components/related-cases";
 import { ATTACK_BY_ID } from "@/lib/siem/attacks";
 import { eventsForAttack } from "@/lib/siem/events";
 import { MITRE } from "@/lib/siem/intel";
@@ -118,22 +119,25 @@ function IncidentDetail() {
             <p className="text-foreground">{attack.businessImpact}</p>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>ATT&CK</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {attack.mitre.map((tid) => (
-              <div key={tid} className="flex items-baseline justify-between gap-3 border-b border-border py-2 last:border-0">
-                <div>
-                  <p className="font-mono text-xs">{tid}</p>
-                  <p className="text-sm">{MITRE[tid]?.name}</p>
+        <div className="flex flex-col gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>ATT&CK</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {attack.mitre.map((tid) => (
+                <div key={tid} className="flex items-baseline justify-between gap-3 border-b border-border py-2 last:border-0">
+                  <div>
+                    <p className="font-mono text-xs">{tid}</p>
+                    <p className="text-sm">{MITRE[tid]?.name}</p>
+                  </div>
+                  <p className="text-[11px] uppercase tracking-wide text-subtle">{MITRE[tid]?.tactic}</p>
                 </div>
-                <p className="text-[11px] uppercase tracking-wide text-subtle">{MITRE[tid]?.tactic}</p>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+              ))}
+            </CardContent>
+          </Card>
+          <RelatedCasesPanel module="siem" id={attack.id} />
+        </div>
       </section>
 
       <Card>
