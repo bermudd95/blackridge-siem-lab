@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Activity, Bot, Database, FileText, Menu, Search, ShieldAlert, Store, X } from "lucide-react";
+import { Activity, Bot, Database, FileText, Menu, Search, ShieldAlert, Store, Truck, X } from "lucide-react";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ const NAV = [
   { to: "/sources", label: "Sources", icon: Database },
   { to: "/incidents", label: "Incidents", icon: ShieldAlert },
   { to: "/converged", label: "Converged LP", icon: Store },
+  { to: "/freight-queue", label: "Freight Queue", icon: Truck },
   { to: "/agent", label: "Triage Agent", icon: Bot },
   { to: "/report", label: "Briefing", icon: FileText },
 ] as const;
