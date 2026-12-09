@@ -28,9 +28,33 @@ export type Carrier = {
   active: boolean;
 };
 
+/** Power unit / tractor registry (synthetic). */
+export type Truck = {
+  id: string;
+  /** Fleet unit / truck number shown on the door. */
+  unitNumber: string;
+  carrierId: string;
+  plateState: string;
+  plateNumber: string;
+};
+
+/** Driver roster row (synthetic). */
+export type Driver = {
+  id: string;
+  displayName: string;
+  carrierId: string;
+  /** Last four of license — identity checks only; not a full PII dump. */
+  licenseLast4: string;
+  active: boolean;
+};
+
 export type Load = {
   id: string;
+  /** Load / shipment reference (lab stand-in for VRID / PRO / BOL key). */
+  vrid: string;
   carrierId: string;
+  truckId: string;
+  driverId: string;
   origin: string;
   destination: string;
   pickupAt: string;

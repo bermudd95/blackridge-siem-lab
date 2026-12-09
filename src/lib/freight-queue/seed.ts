@@ -1,4 +1,4 @@
-import type { Carrier, Load, ModelFlaggedCase } from "./types.ts";
+import type { Carrier, Driver, Load, ModelFlaggedCase, Truck } from "./types.ts";
 
 /** Deterministic synthetic seed for reproducible lab metrics. */
 export const CARRIERS: Carrier[] = [
@@ -9,10 +9,35 @@ export const CARRIERS: Carrier[] = [
   { id: "CR-1005", name: "Olympic Intermodal", mcNumber: "MC-900505", active: false },
 ];
 
+export const TRUCKS: Truck[] = [
+  { id: "TR-501", unitNumber: "NL-501", carrierId: "CR-1001", plateState: "WA", plateNumber: "C51234A" },
+  { id: "TR-502", unitNumber: "NL-502", carrierId: "CR-1001", plateState: "WA", plateNumber: "C51235B" },
+  { id: "TR-610", unitNumber: "CR-610", carrierId: "CR-1002", plateState: "OR", plateNumber: "T88102" },
+  { id: "TR-611", unitNumber: "CR-611", carrierId: "CR-1002", plateState: "OR", plateNumber: "T88109" },
+  { id: "TR-720", unitNumber: "PB-720", carrierId: "CR-1003", plateState: "WA", plateNumber: "B44001" },
+  { id: "TR-721", unitNumber: "PB-721", carrierId: "CR-1003", plateState: "ID", plateNumber: "K22990" },
+  { id: "TR-830", unitNumber: "SS-830", carrierId: "CR-1004", plateState: "WA", plateNumber: "R77331" },
+  { id: "TR-831", unitNumber: "SS-831", carrierId: "CR-1004", plateState: "CA", plateNumber: "8P44122" },
+];
+
+export const DRIVERS: Driver[] = [
+  { id: "DR-01", displayName: "J. Alvarez", carrierId: "CR-1001", licenseLast4: "4821", active: true },
+  { id: "DR-02", displayName: "M. Chen", carrierId: "CR-1001", licenseLast4: "9104", active: true },
+  { id: "DR-03", displayName: "S. Okonkwo", carrierId: "CR-1002", licenseLast4: "2270", active: true },
+  { id: "DR-04", displayName: "R. Patel", carrierId: "CR-1002", licenseLast4: "6633", active: true },
+  { id: "DR-05", displayName: "A. Nguyen", carrierId: "CR-1003", licenseLast4: "1188", active: true },
+  { id: "DR-06", displayName: "T. Brooks", carrierId: "CR-1003", licenseLast4: "5542", active: true },
+  { id: "DR-07", displayName: "K. Singh", carrierId: "CR-1004", licenseLast4: "3099", active: true },
+  { id: "DR-08", displayName: "L. Morales", carrierId: "CR-1004", licenseLast4: "7710", active: true },
+];
+
 export const LOADS: Load[] = [
   {
     id: "LD-24001",
+    vrid: "VRID-26-88401",
     carrierId: "CR-1001",
+    truckId: "TR-501",
+    driverId: "DR-01",
     origin: "Seattle, WA",
     destination: "Boise, ID",
     pickupAt: "2026-11-28T15:00:00Z",
@@ -21,7 +46,10 @@ export const LOADS: Load[] = [
   },
   {
     id: "LD-24002",
+    vrid: "VRID-26-88412",
     carrierId: "CR-1002",
+    truckId: "TR-610",
+    driverId: "DR-03",
     origin: "Tacoma, WA",
     destination: "Portland, OR",
     pickupAt: "2026-11-29T08:00:00Z",
@@ -30,7 +58,10 @@ export const LOADS: Load[] = [
   },
   {
     id: "LD-24003",
+    vrid: "VRID-26-88427",
     carrierId: "CR-1003",
+    truckId: "TR-720",
+    driverId: "DR-05",
     origin: "Spokane, WA",
     destination: "Billings, MT",
     pickupAt: "2026-11-30T12:00:00Z",
@@ -39,7 +70,10 @@ export const LOADS: Load[] = [
   },
   {
     id: "LD-24004",
+    vrid: "VRID-26-88440",
     carrierId: "CR-1004",
+    truckId: "TR-830",
+    driverId: "DR-07",
     origin: "Everett, WA",
     destination: "Sacramento, CA",
     pickupAt: "2026-12-01T04:00:00Z",
@@ -48,7 +82,10 @@ export const LOADS: Load[] = [
   },
   {
     id: "LD-24005",
+    vrid: "VRID-26-88455",
     carrierId: "CR-1001",
+    truckId: "TR-502",
+    driverId: "DR-02",
     origin: "Kent, WA",
     destination: "Salt Lake City, UT",
     pickupAt: "2026-12-02T10:00:00Z",
@@ -57,7 +94,10 @@ export const LOADS: Load[] = [
   },
   {
     id: "LD-24006",
+    vrid: "VRID-26-88461",
     carrierId: "CR-1002",
+    truckId: "TR-611",
+    driverId: "DR-04",
     origin: "Olympia, WA",
     destination: "Eugene, OR",
     pickupAt: "2026-12-03T14:00:00Z",
@@ -66,7 +106,10 @@ export const LOADS: Load[] = [
   },
   {
     id: "LD-24007",
+    vrid: "VRID-26-88478",
     carrierId: "CR-1003",
+    truckId: "TR-721",
+    driverId: "DR-06",
     origin: "Yakima, WA",
     destination: "Reno, NV",
     pickupAt: "2026-12-04T09:00:00Z",
@@ -75,7 +118,10 @@ export const LOADS: Load[] = [
   },
   {
     id: "LD-24008",
+    vrid: "VRID-26-88490",
     carrierId: "CR-1004",
+    truckId: "TR-831",
+    driverId: "DR-08",
     origin: "Bellingham, WA",
     destination: "Vancouver, BC",
     pickupAt: "2026-12-05T07:00:00Z",

@@ -25,6 +25,7 @@ const NAV = [
   { to: "/search", label: "Search", icon: Search },
   { to: "/sources", label: "SIEM Sources", icon: Database },
   { to: "/lp-sources", label: "LP Sources", icon: Store },
+  { to: "/freight-sources", label: "Freight Sources", icon: Truck },
   { to: "/incidents", label: "Incidents", icon: ShieldAlert },
   { to: "/converged", label: "Converged LP", icon: Store },
   { to: "/freight-queue", label: "Freight Queue", icon: Truck },
@@ -81,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex flex-1">
           <aside
             className={cn(
-              "no-print z-30 border-border bg-card md:static md:flex md:w-52 md:shrink-0 md:flex-col md:border-r",
+              "no-print z-30 border-border bg-card md:static md:flex md:w-56 md:shrink-0 md:flex-col md:border-r",
               open ? "fixed inset-x-0 top-[4.75rem] border-b p-2 md:top-auto" : "hidden md:flex",
             )}
           >
@@ -109,7 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               })}
             </nav>
             <p className="mt-auto hidden px-4 pb-4 text-[11px] leading-relaxed text-subtle md:block">
-              SIEM indexes: winevent, honeypot, network. LP: POS, badge, camera, logical.
+              SIEM · LP · Freight source planes are separate training datasets.
             </p>
           </aside>
           <main className="min-w-0 flex-1">{children}</main>
