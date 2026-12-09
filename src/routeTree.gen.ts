@@ -16,6 +16,7 @@ import { Route as FreightSourcesRouteImport } from './routes/freight-sources'
 import { Route as ConvergedRouteImport } from './routes/converged'
 import { Route as IncidentsRouteImport } from './routes/incidents'
 import { Route as LpSourcesRouteImport } from './routes/lp-sources'
+import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as ReportRouteImport } from './routes/report'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SourcesRouteImport } from './routes/sources'
@@ -65,6 +66,11 @@ const LpSourcesRoute = LpSourcesRouteImport.update({
   path: '/lp-sources',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OverviewRoute = OverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportRoute = ReportRouteImport.update({
   id: '/report',
   path: '/report',
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/converged': typeof ConvergedRouteWithChildren
   '/incidents': typeof IncidentsRouteWithChildren
   '/lp-sources': typeof LpSourcesRoute
+  '/overview': typeof OverviewRoute
   '/report': typeof ReportRoute
   '/search': typeof SearchRoute
   '/sources': typeof SourcesRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/freight-sources': typeof FreightSourcesRoute
   '/api/triage': typeof ApiTriageRoute
   '/lp-sources': typeof LpSourcesRoute
+  '/overview': typeof OverviewRoute
   '/report': typeof ReportRoute
   '/search': typeof SearchRoute
   '/sources': typeof SourcesRoute
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/converged': typeof ConvergedRouteWithChildren
   '/incidents': typeof IncidentsRouteWithChildren
   '/lp-sources': typeof LpSourcesRoute
+  '/overview': typeof OverviewRoute
   '/report': typeof ReportRoute
   '/search': typeof SearchRoute
   '/sources': typeof SourcesRoute
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/converged'
     | '/incidents'
     | '/lp-sources'
+    | '/overview'
     | '/report'
     | '/search'
     | '/sources'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/freight-sources'
     | '/api/triage'
     | '/lp-sources'
+    | '/overview'
     | '/report'
     | '/search'
     | '/sources'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/converged'
     | '/incidents'
     | '/lp-sources'
+    | '/overview'
     | '/report'
     | '/search'
     | '/sources'
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   ConvergedRoute: typeof ConvergedRouteWithChildren
   IncidentsRoute: typeof IncidentsRouteWithChildren
   LpSourcesRoute: typeof LpSourcesRoute
+  OverviewRoute: typeof OverviewRoute
   ReportRoute: typeof ReportRoute
   SearchRoute: typeof SearchRoute
   SourcesRoute: typeof SourcesRoute
@@ -273,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/lp-sources'
       fullPath: '/lp-sources'
       preLoaderRoute: typeof LpSourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/overview': {
+      id: '/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof OverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/report': {
@@ -364,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConvergedRoute: ConvergedRouteWithChildren,
   IncidentsRoute: IncidentsRouteWithChildren,
   LpSourcesRoute: LpSourcesRoute,
+  OverviewRoute: OverviewRoute,
   ReportRoute: ReportRoute,
   SearchRoute: SearchRoute,
   SourcesRoute: SourcesRoute,
