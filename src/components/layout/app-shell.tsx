@@ -1,6 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Activity, Bot, Database, FileText, Menu, Search, ShieldAlert, Store, Truck, X } from "lucide-react";
+import {
+  Activity,
+  Bot,
+  Database,
+  FileText,
+  Menu,
+  Search,
+  ShieldAlert,
+  Store,
+  Truck,
+  X,
+} from "lucide-react";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
@@ -12,7 +23,8 @@ import { ATTACKS } from "@/lib/siem/attacks";
 const NAV = [
   { to: "/", label: "Overview", icon: Activity },
   { to: "/search", label: "Search", icon: Search },
-  { to: "/sources", label: "Sources", icon: Database },
+  { to: "/sources", label: "SIEM Sources", icon: Database },
+  { to: "/lp-sources", label: "LP Sources", icon: Store },
   { to: "/incidents", label: "Incidents", icon: ShieldAlert },
   { to: "/converged", label: "Converged LP", icon: Store },
   { to: "/freight-queue", label: "Freight Queue", icon: Truck },
@@ -97,7 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               })}
             </nav>
             <p className="mt-auto hidden px-4 pb-4 text-[11px] leading-relaxed text-subtle md:block">
-              Indexes: winevent, honeypot, network. Scenario window: 01–02 Oct 2026.
+              SIEM indexes: winevent, honeypot, network. LP: POS, badge, camera, logical.
             </p>
           </aside>
           <main className="min-w-0 flex-1">{children}</main>

@@ -17,9 +17,14 @@ function SourcesPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
       <header>
-        <h1 className="text-2xl font-medium tracking-tight">Data sources</h1>
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+          Meridian Capital · SIEM
+        </p>
+        <h1 className="mt-1 text-2xl font-medium tracking-tight">SIEM data sources</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Three simulated telemetry sources populate the training dataset. The topology represents the fictional Meridian Capital environment.
+          Three simulated telemetry sources populate the SIEM training dataset (Windows/Sysmon, Cowrie,
+          Palo Alto). For retail LP feeds (POS, badge, camera, logical), use LP Sources. The topology
+          below is the fictional Meridian Capital network plane only.
         </p>
       </header>
 
@@ -81,7 +86,7 @@ function Topology() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Simulated network topology</CardTitle>
+        <CardTitle>Simulated SIEM network topology</CardTitle>
         <CardDescription>Internet → edge firewall → DMZ honeypot · users · servers. SIEM collectors on each plane.</CardDescription>
       </CardHeader>
       <CardContent className="overflow-x-auto">
