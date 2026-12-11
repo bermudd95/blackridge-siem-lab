@@ -27,7 +27,7 @@ export const MODULE_META: Record<
     title: "Loss prevention",
     short: "Converged LP",
     description:
-      "Retail physical, POS, camera, and logical feeds. Open converged cases, preserve evidence packages, and review LP data sources.",
+      "Retail physical, POS, camera, and logical feeds. Open converged cases, run the LP triage agent (lead-only), preserve evidence packages, and review LP sources.",
   },
   freight: {
     title: "Freight / risk",
@@ -68,7 +68,8 @@ export function clearWorkspace() {
 export function moduleFromPath(pathname: string): WorkspaceModule | null {
   if (
     pathname.startsWith("/converged") ||
-    pathname.startsWith("/lp-sources")
+    pathname.startsWith("/lp-sources") ||
+    pathname.startsWith("/lp-agent")
   ) {
     return "lp";
   }
