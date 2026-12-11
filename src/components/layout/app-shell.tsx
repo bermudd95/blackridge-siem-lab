@@ -46,6 +46,7 @@ const SIEM_NAV: NavItem[] = [
 const LP_NAV: NavItem[] = [
   { to: "/converged", label: "Cases", icon: Store },
   { to: "/lp-sources", label: "Sources", icon: Database },
+  { to: "/lp-agent", label: "Triage Agent", icon: Bot },
 ];
 
 const FREIGHT_NAV: NavItem[] = [
