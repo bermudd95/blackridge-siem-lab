@@ -36,7 +36,7 @@ export type LpTriageResult = {
   escalated: boolean;
   escalationReason?: string;
   promptVersion: string;
-  engine: "rule_baseline" | "recorded";
+  engine: "rule_baseline" | "recorded" | "llm";
 };
 
 export type LpProposedAction = {
