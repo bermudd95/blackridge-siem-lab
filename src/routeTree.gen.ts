@@ -25,6 +25,7 @@ import { Route as ConvergedIndexRouteImport } from './routes/converged.index'
 import { Route as ConvergedIdRouteImport } from './routes/converged.$id'
 import { Route as IncidentsIndexRouteImport } from './routes/incidents.index'
 import { Route as IncidentsIdRouteImport } from './routes/incidents.$id'
+import { Route as ApiLpTriageRouteImport } from './routes/api/lp-triage'
 import { Route as ApiTriageRouteImport } from './routes/api/triage'
 
 const IndexRoute = IndexRouteImport.update({
@@ -50,6 +51,11 @@ const FreightSourcesRoute = FreightSourcesRouteImport.update({
 const ConvergedRoute = ConvergedRouteImport.update({
   id: '/converged',
   path: '/converged',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLpTriageRoute = ApiLpTriageRouteImport.update({
+  id: '/api/lp-triage',
+  path: '/api/lp-triage',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTriageRoute = ApiTriageRouteImport.update({
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/agent': typeof AgentRoute
   '/freight-queue': typeof FreightQueueRoute
   '/freight-sources': typeof FreightSourcesRoute
+  '/api/lp-triage': typeof ApiLpTriageRoute
   '/api/triage': typeof ApiTriageRoute
   '/converged': typeof ConvergedRouteWithChildren
   '/incidents': typeof IncidentsRouteWithChildren
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/agent': typeof AgentRoute
   '/freight-queue': typeof FreightQueueRoute
   '/freight-sources': typeof FreightSourcesRoute
+  '/api/lp-triage': typeof ApiLpTriageRoute
   '/api/triage': typeof ApiTriageRoute
   '/lp-agent': typeof LpAgentRoute
   '/lp-sources': typeof LpSourcesRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/agent': typeof AgentRoute
   '/freight-queue': typeof FreightQueueRoute
   '/freight-sources': typeof FreightSourcesRoute
+  '/api/lp-triage': typeof ApiLpTriageRoute
   '/api/triage': typeof ApiTriageRoute
   '/converged': typeof ConvergedRouteWithChildren
   '/incidents': typeof IncidentsRouteWithChildren
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/agent'
     | '/freight-queue'
     | '/freight-sources'
+    | '/api/lp-triage'
     | '/api/triage'
     | '/converged'
     | '/incidents'
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/agent'
     | '/freight-queue'
     | '/freight-sources'
+    | '/api/lp-triage'
     | '/api/triage'
     | '/lp-agent'
     | '/lp-sources'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/agent'
     | '/freight-queue'
     | '/freight-sources'
+    | '/api/lp-triage'
     | '/api/triage'
     | '/converged'
     | '/incidents'
@@ -232,6 +244,7 @@ export interface RootRouteChildren {
   AgentRoute: typeof AgentRoute
   FreightQueueRoute: typeof FreightQueueRoute
   FreightSourcesRoute: typeof FreightSourcesRoute
+  ApiLpTriageRoute: typeof ApiLpTriageRoute
   ApiTriageRoute: typeof ApiTriageRoute
   ConvergedRoute: typeof ConvergedRouteWithChildren
   IncidentsRoute: typeof IncidentsRouteWithChildren
@@ -271,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/freight-sources'
       fullPath: '/freight-sources'
       preLoaderRoute: typeof FreightSourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/lp-triage': {
+      id: '/api/lp-triage'
+      path: '/api/lp-triage'
+      fullPath: '/api/lp-triage'
+      preLoaderRoute: typeof ApiLpTriageRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/triage': {
@@ -400,6 +420,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgentRoute: AgentRoute,
   FreightQueueRoute: FreightQueueRoute,
   FreightSourcesRoute: FreightSourcesRoute,
+  ApiLpTriageRoute: ApiLpTriageRoute,
   ApiTriageRoute: ApiTriageRoute,
   ConvergedRoute: ConvergedRouteWithChildren,
   IncidentsRoute: IncidentsRouteWithChildren,
