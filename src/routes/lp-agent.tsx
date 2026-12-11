@@ -11,6 +11,7 @@ import {
   appendLpAudit,
   clearLpAgentSession,
   decideLpProposal,
+  fetchLiveLpTriage,
   listLpAudit,
   listLpProposed,
   proposeLpActions,
@@ -22,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/lp-agent")({ component: LpAgentPage });
 
-type Mode = "rule_baseline" | "recorded";
+type Mode = "rule_baseline" | "recorded" | "llm";
 
 function verdictTone(v: string): string {
   if (v === "refer_package") return "text-critical border-critical/40 bg-critical/10";
@@ -37,28 +38,70 @@ function LpAgentPage() {
   const [caseId, setCaseId] = useState(CONVERGED_SCENARIOS[0]?.id ?? "quiet-refunds");
   const [last, setLast] = useState<LpTriageResult | null>(null);
   const [tick, setTick] = useState(0);
+  const [busy, setBusy] = useState(false);
 
   const proposed = useMemo(() => listLpProposed().slice().reverse(), [tick, last]);
   const audit = useMemo(() => listLpAudit().slice().reverse(), [tick, last]);
   const pending = proposed.filter((p) => p.status === "pending");
 
-  function run() {
+  async function run() {
     const c = cases.find((x) => x.id === caseId);
     if (!c) {
       toast.error("Case not found");
       return;
     }
-    const result =
-      mode === "recorded"
-        ? recordedLpTriage(caseId) ?? runLpTriage(c)
-        : runLpTriage(c);
-    proposeLpActions(result.recommendedActions);
-    appendLpAudit(result);
-    setLast(result);
-    setTick((n) => n + 1);
-    toast.message(`LP triage complete (${result.engine})`, {
-      description: result.verdict,
-    });
+    setBusy(true);
+    try {
+      if (mode === "llm") {
+        try {
+          const live = await fetchLiveLpTriage({
+            caseId,
+            caseSnapshot: {
+              id: c.id,
+              title: c.title,
+              summary: c.summary,
+              findings: c.findings,
+              citedEventIds: c.citedEventIds,
+              evidence: c.evidence,
+              scenarioId: c.scenarioId,
+            },
+          });
+          proposeLpActions(live.result.recommendedActions);
+          appendLpAudit(live.result);
+          setLast(live.result);
+          setTick((n) => n + 1);
+          toast.message(`LP triage complete (${live.engineUsed})`, {
+            description: live.llmError
+              ? `fallback · ${live.result.verdict}`
+              : live.result.verdict,
+          });
+        } catch (e) {
+          const result = runLpTriage(c);
+          proposeLpActions(result.recommendedActions);
+          appendLpAudit(result);
+          setLast(result);
+          setTick((n) => n + 1);
+          toast.error("Live LP LLM unavailable — used rule_baseline", {
+            description: e instanceof Error ? e.message : String(e),
+          });
+        }
+        return;
+      }
+
+      const result =
+        mode === "recorded"
+          ? recordedLpTriage(caseId) ?? runLpTriage(c)
+          : runLpTriage(c);
+      proposeLpActions(result.recommendedActions);
+      appendLpAudit(result);
+      setLast(result);
+      setTick((n) => n + 1);
+      toast.message(`LP triage complete (${result.engine})`, {
+        description: result.verdict,
+      });
+    } finally {
+      setBusy(false);
+    }
   }
 
   function decide(id: string, status: "approved" | "rejected") {
@@ -85,11 +128,12 @@ function LpAgentPage() {
             Case triage & referral gate
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            Rule-based assist over synthetic converged cases. Outputs are investigative leads and
-            process recommendations only — not findings of misconduct. Referral to HR/Legal stays
-            pending until you approve. Engine:{" "}
-            <span className="text-primary">rule_baseline</span> or{" "}
-            <span className="text-primary">recorded</span>.
+            Assist over synthetic converged cases. Outputs are investigative leads and process
+            recommendations only — not findings of misconduct. Referral stays pending until you
+            approve. Engine: <span className="text-primary">rule_baseline</span>,{" "}
+            <span className="text-primary">recorded</span>, or <span className="text-primary">llm</span>{" "}
+            via <code className="text-primary">/api/lp-triage</code> when the same server key as SIEM
+            triage is set (falls back to rule_baseline).
           </p>
         </div>
         <Button
@@ -117,7 +161,7 @@ function LpAgentPage() {
                 Mode
               </label>
               <div className="flex flex-wrap gap-2">
-                {(["rule_baseline", "recorded"] as Mode[]).map((m) => (
+                {(["rule_baseline", "recorded", "llm"] as Mode[]).map((m) => (
                   <Button
                     key={m}
                     size="sm"
@@ -147,8 +191,8 @@ function LpAgentPage() {
               </select>
             </div>
 
-            <Button className="w-full" onClick={run}>
-              Run triage
+            <Button className="w-full" onClick={() => void run()} disabled={busy}>
+              {busy ? "Running…" : "Run triage"}
             </Button>
 
             <p className="text-[11px] text-muted-foreground">
@@ -336,12 +380,12 @@ function LpAgentPage() {
       </div>
 
       <p className="text-[11px] text-muted-foreground">
-        Case files live under{" "}
+        Case files:{" "}
         <Link to="/converged" className="text-primary hover:underline">
           Converged cases
         </Link>
-        . LP agent code is in <code className="text-primary">src/lib/lp-agent/</code>. Live LLM is
-        not required for this baseline; SIEM llm mode remains under the SIEM workspace.
+        . API: <code className="text-primary">POST /api/lp-triage</code>. Keys stay on the server
+        (same env as SIEM triage).
       </p>
     </div>
   );
