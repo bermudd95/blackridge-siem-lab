@@ -95,6 +95,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, [pathname, isDirectory]);
 
+  // Close the mobile sheet on navigation.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   const nav = useMemo(() => (workspace ? navFor(workspace) : []), [workspace]);
   const openIncidents = ATTACKS.filter((a) => a.status !== "eradicated").length;
   const moduleLabel = workspace ? MODULE_META[workspace].title : null;
@@ -119,12 +124,17 @@ export function AppShell({ children }: { children: ReactNode }) {
               size="icon"
               className="md:hidden"
               aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
             >
               {open ? <X /> : <Menu />}
             </Button>
           ) : null}
-          <Link to="/" onClick={() => clearWorkspace()} className="flex min-w-0 items-baseline gap-2">
+          <Link
+            to="/"
+            onClick={() => clearWorkspace()}
+            className="flex min-w-0 items-baseline gap-2"
+          >
             <span className="font-medium tracking-[0.16em] text-sm">BLACKRIDGE</span>
             <span className="hidden text-[11px] uppercase tracking-[0.18em] text-muted-foreground sm:inline">
               {moduleLabel ? `${moduleLabel} workspace` : "Lab directory"}
@@ -147,18 +157,40 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <div className="flex flex-1">
+        <div className="relative flex flex-1">
+          {/* Mobile backdrop */}
+          {!isDirectory && workspace && open ? (
+            <button
+              type="button"
+              aria-label="Close menu"
+              className="no-print fixed inset-0 z-30 bg-black/50 md:hidden"
+              onClick={() => setOpen(false)}
+            />
+          ) : null}
+
           {!isDirectory && workspace ? (
             <aside
               className={cn(
-                "no-print z-30 border-border bg-card md:static md:flex md:w-52 md:shrink-0 md:flex-col md:border-r",
-                open ? "fixed inset-x-0 top-[4.75rem] border-b p-2 md:top-auto" : "hidden md:flex",
+                "no-print z-30 border-border bg-card",
+                // Desktop: static sidebar
+                "md:static md:flex md:w-52 md:shrink-0 md:flex-col md:border-r",
+                // Mobile: compact sheet under header
+                open
+                  ? "fixed inset-x-3 top-[6.25rem] z-40 max-h-[min(70dvh,24rem)] overflow-y-auto rounded-lg border border-border shadow-lg md:inset-x-auto md:top-auto md:max-h-none md:overflow-visible md:rounded-none md:border-0 md:border-r md:shadow-none"
+                  : "hidden md:flex",
               )}
             >
-              <nav className="flex flex-col gap-0.5 p-2">
+              <div className="border-b border-border px-3 py-2 md:hidden">
+                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                  {moduleLabel ?? "Workspace"} · navigate
+                </p>
+              </div>
+              <nav className="flex flex-col gap-0.5 p-1.5 md:p-2">
                 {nav.map((item) => {
                   const active =
-                    item.to === "/overview" || item.to === "/converged" || item.to === "/freight-queue"
+                    item.to === "/overview" ||
+                    item.to === "/converged" ||
+                    item.to === "/freight-queue"
                       ? pathname === item.to || pathname.startsWith(`${item.to}/`)
                       : pathname.startsWith(item.to);
                   const Icon = item.icon;
@@ -168,7 +200,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                       to={item.to}
                       onClick={() => setOpen(false)}
                       className={cn(
-                        "flex min-h-11 items-center gap-2.5 rounded-sm px-3 text-sm transition-colors",
+                        "flex items-center gap-2.5 rounded-md px-3 text-sm transition-colors",
+                        "min-h-10 md:min-h-11",
                         active
                           ? "bg-accent text-foreground"
                           : "text-muted-foreground hover:bg-accent/70 hover:text-foreground",
@@ -185,15 +218,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                   );
                 })}
               </nav>
-              <div className="mt-auto hidden space-y-2 px-4 pb-4 md:block">
-                <p className="text-[11px] leading-relaxed text-subtle">
+              <div className="border-t border-border p-2 md:mt-auto md:border-t-0 md:px-4 md:pb-4 md:pt-0">
+                <p className="mb-2 hidden text-[11px] leading-relaxed text-subtle md:block">
                   {MODULE_META[workspace].short} · synthetic lab data
                 </p>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="w-full justify-start gap-2 px-0 text-muted-foreground"
+                  className="h-10 w-full justify-start gap-2 text-muted-foreground md:h-9 md:px-0"
                   onClick={signOut}
                 >
                   <LogOut className="size-3.5" />
